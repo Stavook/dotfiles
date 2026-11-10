@@ -86,7 +86,8 @@ hl.on("hyprland.start", function ()
   -- pickers come up dark.
   hl.exec_cmd("dbus-update-activation-environment --systemd GTK_THEME=Adwaita:dark && systemctl --user restart xdg-desktop-portal-gtk")
   hl.exec_cmd("hyprpaper")
-  hl.exec_cmd("hypridle")
+  -- The desktop never auto-suspends (see hypridle-desktop.conf).
+  hl.exec_cmd(isDesktop and "hypridle -c ~/.config/hypr/hypridle-desktop.conf" or "hypridle")
   hl.exec_cmd("mako")
   -- Notifications stay hidden (but are still collected) until you turn this off.
   hl.exec_cmd("sleep 1 && makoctl mode -a do-not-disturb")

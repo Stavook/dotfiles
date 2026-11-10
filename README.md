@@ -2,7 +2,7 @@
 
 <p align="center">
   Arch Linux + Hyprland (Wayland), themed from one place with
-  <a href="https://github.com/bjarneo/aether">Aether</a>.
+  Aether.
 </p>
 
 <p align="center">
