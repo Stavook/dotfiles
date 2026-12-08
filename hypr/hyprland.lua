@@ -69,7 +69,7 @@ hl.monitor({
 local terminal    = "kitty"
 local fileManager = "dolphin"
 local browser     = "zen-browser"
-local menu        = "wofi"
+local menu        = "qs ipc call launcher toggle"
 
 
 -------------------
@@ -89,10 +89,9 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprpaper")
   -- The desktop never auto-suspends (see hypridle-desktop.conf).
   hl.exec_cmd(isDesktop and "hypridle -c ~/.config/hypr/hypridle-desktop.conf" or "hypridle")
-  hl.exec_cmd("mako")
-  -- Notifications stay hidden (but are still collected) until you turn this off.
-  hl.exec_cmd("sleep 1 && makoctl mode -a do-not-disturb")
-  hl.exec_cmd("systemctl --user start hyprpolkitagent")
+  -- Quickshell is the whole shell: bar, notifications (do-not-disturb on at
+  -- start), launcher, lock screen and polkit prompts. See quickshell/.
+  hl.exec_cmd("qs")
   hl.exec_cmd("corectrl --minimize-systray")
 end)
 
@@ -257,6 +256,8 @@ hl.config({
         force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
         vrr                     = 1, -- 0 off, 1 always, 2 fullscreen only
+        -- If the lock screen (Quickshell) crashes, run `qs` again to get it back.
+        allow_session_lock_restore = true,
     },
 })
 
@@ -330,8 +331,8 @@ hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.focus({ direction = "down" }))
 -- Close window
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.window.close())
 
--- Launch wofi
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("pkill wofi || wofi"))
+-- App launcher (Quickshell)
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -351,30 +352,6 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("f=~/Pictures/screenshot-$(da
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
-
--- Calendar keys: waybar's tooltip can't take keyboard input, so while the mouse
--- is on the clock these keys go to clock.py through a submap. Waybar has no hover
--- hook, hence the timer. They only work on the clock, elsewhere they're untouched.
-local clock = "~/.config/waybar/scripts/clock.py"
-hl.define_submap("calendar", function()
-    hl.bind("left",      hl.dsp.exec_cmd(clock .. " shift -1"))
-    hl.bind("right",     hl.dsp.exec_cmd(clock .. " shift 1"))
-    hl.bind("BackSpace", hl.dsp.exec_cmd(clock .. " reset"))
-end)
-
-local clockHalfWidth = 70 -- wide enough for the date as well as the time
-local barHeight      = 25
-local overClock      = false
-hl.timer(function()
-    local cursor  = hl.get_cursor_pos()
-    local monitor = hl.get_monitor_at_cursor()
-    local center  = monitor.x + monitor.width / 2
-    local over    = cursor.y <= barHeight and math.abs(cursor.x - center) <= clockHalfWidth
-    if over ~= overClock then
-        overClock = over
-        hl.dispatch(hl.dsp.submap(over and "calendar" or "reset"))
-    end
-end, { timeout = 150, type = "repeat" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
@@ -405,9 +382,11 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- Example window rules that are useful
 
 hl.layer_rule({
-    name  = "no-blur-waybar",
-    match = { namespace = "waybar" },
-    blur  = false,
+    name  = "blur-quickshell",
+    match = { namespace = "^quickshell-(bar|notifications)$" },
+    blur  = true,
+    -- Only blur behind the drawn islands, not the transparent rest of the bar.
+    ignore_alpha = 0.3,
 })
 
 local suppressMaximizeRule = hl.window_rule({

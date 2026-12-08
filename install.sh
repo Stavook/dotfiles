@@ -34,14 +34,12 @@ link() {
 echo "Bootstrapping dotfiles from $DOTFILES_DIR"
 
 echo "== app config directories =="
-link "$DOTFILES_DIR/waybar" "$HOME/.config/waybar"
+link "$DOTFILES_DIR/quickshell" "$HOME/.config/quickshell"
 link "$DOTFILES_DIR/kitty"  "$HOME/.config/kitty"
-link "$DOTFILES_DIR/wofi"   "$HOME/.config/wofi"
 link "$DOTFILES_DIR/fastfetch" "$HOME/.config/fastfetch"
 link "$DOTFILES_DIR/hypr/hyprland.lua"   "$HOME/.config/hypr/hyprland.lua"
 link "$DOTFILES_DIR/hypr/hypridle.conf"  "$HOME/.config/hypr/hypridle.conf"
 link "$DOTFILES_DIR/hypr/hypridle-desktop.conf" "$HOME/.config/hypr/hypridle-desktop.conf"
-link "$DOTFILES_DIR/hypr/hyprlock.conf"  "$HOME/.config/hypr/hyprlock.conf"
 link "$DOTFILES_DIR/hypr/toggle-hide.sh" "$HOME/.config/hypr/toggle-hide.sh"
 link "$DOTFILES_DIR/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
 link "$DOTFILES_DIR/fonts/lucide.ttf" "$HOME/.local/share/fonts/lucide.ttf"
@@ -76,13 +74,16 @@ if command -v kwriteconfig6 &>/dev/null; then
   echo "  set kdeglobals icon theme and fonts"
 fi
 
-echo "== aether (colors for waybar/wofi/mako/kitty/hyprland/hyprlock/herdr/dolphin/zen/vesktop) =="
+echo "== aether (colors for quickshell/kitty/hyprland/herdr/dolphin/zen/vesktop) =="
 link "$DOTFILES_DIR/aether/custom" "$HOME/.config/aether/custom"
 
-# Older installs symlinked ~/.config/mako into the repo. Aether now symlinks
-# its rendered mako config into a real ~/.config/mako directory instead.
-[ -L "$HOME/.config/mako" ] && rm "$HOME/.config/mako"
-mkdir -p "$HOME/.config/mako"
+# Quickshell replaced waybar, wofi, mako, hyprlock and hyprpolkitagent: stop
+# the ones that start on their own so they don't fight over the same roles.
+if command -v systemctl &>/dev/null; then
+  for unit in waybar.service mako.service hyprpolkitagent.service; do
+    systemctl --user disable --now "$unit" 2>/dev/null || true
+  done
+fi
 
 # No theme is applied here on purpose, so re-running install.sh never overwrites
 # the one you picked. On a new machine, open Aether and apply a theme once.

@@ -1,7 +1,0 @@
-{
-  "custom/power": {
-    "format": "<span font_family='lucide'></span>",
-    "tooltip": false,
-    "on-click": "~/.config/wofi/powermenu.sh"
-  }
-}

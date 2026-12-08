@@ -23,12 +23,8 @@ EOF
     pkill -x hyprpaper
     sleep 0.3
     setsid hyprpaper >/dev/null 2>&1 &
-
-    # hyprlock reads its background path from here (sourced by hyprlock.conf).
-    echo "\$wallpaper = $wallpaper" > "$HOME/.config/hypr/hyprlock-wallpaper.conf"
 fi
 
-# Reload apps that don't watch their generated theme files.
-pkill -SIGUSR2 waybar
+# Reload apps that don't watch their generated theme files (Quickshell does).
 pkill -SIGUSR1 kitty
 exit 0

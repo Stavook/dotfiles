@@ -15,16 +15,17 @@
   notifications, terminal, window borders, lock screen, editor, file manager,
   GTK and Qt apps, browser, Discord, wallpaper and login screen all follow.
   Nothing hardcodes a color.
-- **Waybar with a utilities drawer.** Always-visible status (battery, audio,
-  mic, power) on the right; click the handle to slide out tray, keyboard
-  layout, network, brightness, notifications and weather. Lucide icons
-  throughout.
-- **Calendar tooltip you can drive from the keyboard.** Hover the clock and use
-  the arrow keys to change month, Backspace to return to today.
-- **Notification center on top of mako.** Starts in do-not-disturb, collects
-  everything, and the bell shows the history. Click toggles do-not-disturb,
-  right-click clears.
-- **Wofi menus** for audio, network, power and TLP profiles.
+- **A Quickshell desktop shell.** One QML config (`quickshell/`) draws the
+  bar, notifications, app launcher, lock screen and polkit prompts, with
+  animations throughout and Lucide icons.
+- **Bar with a utilities drawer.** Floating rounded groups; always-visible
+  status (battery, audio, mic, power) on the right; click the chevron to slide
+  out tray, keyboard layout, network, brightness, notifications and weather.
+  Each item opens a dropdown: calendar, Spotify card with cover and controls,
+  Wi-Fi list, audio outputs with a volume slider, TLP profiles, power menu.
+- **Notification center.** Starts in do-not-disturb, collects everything, and
+  keeps the history across reboots. Right-click the bell toggles
+  do-not-disturb.
 - **Two machines, one repo.** The desktop and the laptop share everything;
   per-machine values sit behind a hostname check in `hypr/hyprland.lua`.
 - **Themed login screen.** The SDDM theme takes its colors and a pre-blurred
@@ -34,16 +35,15 @@
 
 | Path | What it is |
 |---|---|
-| `aether/` | Templates and hooks that let Aether color waybar, wofi, mako, kitty, Hyprland borders, hyprlock, Herdr, Dolphin, GTK apps (including file pickers), Zen and Vesktop |
-| `hypr/` | Hyprland (`hyprland.lua`, `hypridle.conf`, `hyprlock.conf`) |
-| `waybar/` | Status bar: modules, styles and the scripts behind the custom modules |
-| `wofi/` | App launcher and the audio, network, power and TLP menus |
+| `aether/` | Templates and hooks that let Aether color Quickshell, kitty, Hyprland borders, Herdr, Dolphin, GTK apps (including file pickers), Zen and Vesktop |
+| `hypr/` | Hyprland (`hyprland.lua`, `hypridle.conf`) |
+| `quickshell/` | The shell: `bar/`, `notifications/`, `launcher/`, `lock/`, `polkit/`, shared `widgets/` and `services/` |
 | `kitty/` | Terminal |
 | `zsh/` | `.zshrc`, `.p10k.zsh` |
 | `fastfetch/` | System info config and ASCII logo |
 | `zen/chrome/` | Zen browser `userChrome` / `userContent` |
 | `qt6ct/` | Template for the Qt style (Fusion) and font; Aether's hook fills in the icon theme and palette |
-| `fonts/` | Lucide icon font used by waybar's icons |
+| `fonts/` | Lucide icon font used by the shell's icons |
 | `fontconfig/` | Default font substitution (JetBrainsMono Nerd Font) |
 | `sddm/` | Login screen theme |
 | `tlp/` | TLP power settings for the laptop |
@@ -51,8 +51,8 @@
 ## How theming works
 
 Aether is the only source of colors, the wallpaper and the icon variant. Pick or
-generate a theme in the Aether app and everything below follows: waybar, wofi,
-mako, kitty, Hyprland borders, hyprlock, Herdr, Dolphin and Qt apps, GTK apps and
+generate a theme in the Aether app and everything below follows: Quickshell,
+kitty, Hyprland borders, Herdr, Dolphin and Qt apps, GTK apps and
 file pickers, Zen, Vesktop, the wallpaper (hyprpaper) and the SDDM login screen.
 Each app has a template in `aether/custom/` and, where needed, a hook that
 reloads it. Your saved themes live in `~/.config/aether/` (not in this repo);
@@ -73,8 +73,8 @@ On a new machine, in this order:
    theme into a directory you own, so every Aether apply updates the login
    screen's colors and background.
 6. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
-   have them, open Aether, enable the `kitty`, `hyprlock` and `vencord` apps
-   and disable the built-in `hyprland` and `mako` apps (`aether/custom/` replaces
+   have them, open Aether, enable the `kitty` and `vencord` apps
+   and disable the built-in `hyprland`, `hyprlock`, `mako`, `waybar` and `wofi` apps (`aether/custom/` replaces
    them), then apply a theme. `install.sh` never picks one, so it can't
    overwrite yours.
 7. **Vesktop:** Settings → Themes → enable `aether.theme.css` (Discord needs
@@ -85,9 +85,9 @@ On a new machine, in this order:
 ## Prerequisites
 
 ```
-sudo pacman -S hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent \
-  hypridle hyprlock hyprpaper mako grim slurp wl-clipboard brightnessctl \
-  waybar kitty wofi zsh fastfetch dolphin \
+sudo pacman -S hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell \
+  hypridle hyprpaper grim slurp wl-clipboard brightnessctl \
+  kitty zsh fastfetch dolphin \
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio \
   qt6ct qt5-wayland qt6-wayland \
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
