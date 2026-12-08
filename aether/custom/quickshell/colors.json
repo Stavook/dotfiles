@@ -1,0 +1,18 @@
+{
+  "background": "{background}",
+  "foreground": "{foreground}",
+  "accent": "{accent}",
+  "muted": "{muted}",
+  "dimFg": "{dark_fg}",
+  "surface": "{lighter_bg}",
+  "darkBg": "{dark_bg}",
+  "darkerBg": "{darker_bg}",
+  "selection": "{selection}",
+  "red": "{red}",
+  "orange": "{orange}",
+  "green": "{green}",
+  "yellow": "{yellow}",
+  "blue": "{blue}",
+  "magenta": "{magenta}",
+  "cyan": "{cyan}"
+}
