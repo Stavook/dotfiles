@@ -7,10 +7,6 @@ if [ -z "$AETHER_HOOK_DEFERRED" ]; then
 fi
 sleep 3
 
-# Aether's Zed template uses "font_style": "underline", which Zed rejects
-# (only normal/italic/oblique), so Zed drops the whole theme file.
-sed -i 's/"font_style": "underline"/"font_style": null/' "$HOME/.config/zed/themes/aether.json"
-
 # Outside Omarchy Aether only copies the wallpaper into theme/backgrounds/.
 # Point hyprpaper at it (it only reads its config at startup, so restart it).
 wallpaper=$(ls -t "$HOME/.config/aether/theme/backgrounds/"* 2>/dev/null | head -1)

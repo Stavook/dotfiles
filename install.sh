@@ -37,7 +37,6 @@ echo "== app config directories =="
 link "$DOTFILES_DIR/waybar" "$HOME/.config/waybar"
 link "$DOTFILES_DIR/kitty"  "$HOME/.config/kitty"
 link "$DOTFILES_DIR/wofi"   "$HOME/.config/wofi"
-link "$DOTFILES_DIR/zed"    "$HOME/.config/zed"
 link "$DOTFILES_DIR/fastfetch" "$HOME/.config/fastfetch"
 link "$DOTFILES_DIR/hypr/hyprland.lua"   "$HOME/.config/hypr/hyprland.lua"
 link "$DOTFILES_DIR/hypr/hypridle.conf"  "$HOME/.config/hypr/hypridle.conf"
@@ -77,7 +76,7 @@ if command -v kwriteconfig6 &>/dev/null; then
   echo "  set kdeglobals icon theme and fonts"
 fi
 
-echo "== aether (colors for waybar/wofi/mako/kitty/hyprland/hyprlock/zed/dolphin/zen/vesktop) =="
+echo "== aether (colors for waybar/wofi/mako/kitty/hyprland/hyprlock/herdr/dolphin/zen/vesktop) =="
 link "$DOTFILES_DIR/aether/custom" "$HOME/.config/aether/custom"
 
 # Older installs symlinked ~/.config/mako into the repo. Aether now symlinks

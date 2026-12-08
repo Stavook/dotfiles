@@ -34,12 +34,11 @@
 
 | Path | What it is |
 |---|---|
-| `aether/` | Templates and hooks that let Aether color waybar, wofi, mako, kitty, Hyprland borders, hyprlock, Zed, Dolphin, GTK apps (including file pickers), Zen and Vesktop |
+| `aether/` | Templates and hooks that let Aether color waybar, wofi, mako, kitty, Hyprland borders, hyprlock, Herdr, Dolphin, GTK apps (including file pickers), Zen and Vesktop |
 | `hypr/` | Hyprland (`hyprland.lua`, `hypridle.conf`, `hyprlock.conf`) |
 | `waybar/` | Status bar: modules, styles and the scripts behind the custom modules |
 | `wofi/` | App launcher and the audio, network, power and TLP menus |
 | `kitty/` | Terminal |
-| `zed/` | Editor |
 | `zsh/` | `.zshrc`, `.p10k.zsh` |
 | `fastfetch/` | System info config and ASCII logo |
 | `zen/chrome/` | Zen browser `userChrome` / `userContent` |
@@ -53,7 +52,7 @@
 
 Aether is the only source of colors, the wallpaper and the icon variant. Pick or
 generate a theme in the Aether app and everything below follows: waybar, wofi,
-mako, kitty, Hyprland borders, hyprlock, Zed, Dolphin and Qt apps, GTK apps and
+mako, kitty, Hyprland borders, hyprlock, Herdr, Dolphin and Qt apps, GTK apps and
 file pickers, Zen, Vesktop, the wallpaper (hyprpaper) and the SDDM login screen.
 Each app has a template in `aether/custom/` and, where needed, a hook that
 reloads it. Your saved themes live in `~/.config/aether/` (not in this repo);
@@ -88,7 +87,7 @@ On a new machine, in this order:
 ```
 sudo pacman -S hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent \
   hypridle hyprlock hyprpaper mako grim slurp wl-clipboard brightnessctl \
-  waybar kitty wofi zed zsh fastfetch dolphin \
+  waybar kitty wofi zsh fastfetch dolphin \
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio \
   qt6ct qt5-wayland qt6-wayland \
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
