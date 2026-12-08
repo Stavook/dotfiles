@@ -2,10 +2,15 @@
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.notifications
+import qs.launcher
 
 ShellRoot {
     Variants {
         model: Quickshell.screens
         Bar {}
     }
+
+    Popups {}
+    Launcher {}
 }
