@@ -4,6 +4,8 @@ import Quickshell
 import qs.bar
 import qs.notifications
 import qs.launcher
+import qs.lock
+import qs.polkit
 
 ShellRoot {
     Variants {
@@ -13,4 +15,6 @@ ShellRoot {
 
     Popups {}
     Launcher {}
+    Lock {}
+    Polkit {}
 }
