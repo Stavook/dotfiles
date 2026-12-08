@@ -129,3 +129,5 @@ if [[ -n ${terminfo[khome]} ]]; then
 else
   bindkey '^[[H' smart-home
 fi
+export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
