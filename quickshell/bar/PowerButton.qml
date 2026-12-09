@@ -11,7 +11,7 @@ import qs.widgets
 // state and power profiles. Arrows + Enter, or the letter in [ ] directly.
 BarButton {
     id: root
-    icon: ""
+    icon: ""
     hoverTint: Theme.orange
     // Last item on the right: 14 + 6 padding = the 20px the first workspace
     // number sits from the left edge.
@@ -65,21 +65,21 @@ BarButton {
             width: 200
             spacing: 0
 
-            MenuRow { id: lock; icon: ""; text: "Lock"; onClicked: root.run(["loginctl", "lock-session"]) }
-            MenuRow { id: logout; icon: ""; text: "Log out"; onClicked: root.run(["hyprctl", "dispatch", "hl.dsp.exit()"]) }
-            MenuRow { id: suspend; icon: ""; text: "Suspend"; onClicked: root.run(["systemctl", "suspend"]) }
-            MenuRow { id: reboot; icon: ""; text: "Reboot"; onClicked: root.run(["systemctl", "reboot"]) }
-            MenuRow { id: shutdown; icon: ""; text: "Shut down"; tint: Theme.red; onClicked: root.run(["systemctl", "poweroff"]) }
+            MenuRow { id: lock; icon: ""; text: "Lock"; onClicked: root.run(["loginctl", "lock-session"]) }
+            MenuRow { id: logout; icon: ""; text: "Log out"; onClicked: root.run(["hyprctl", "dispatch", "hl.dsp.exit()"]) }
+            MenuRow { id: suspend; icon: ""; text: "Suspend"; onClicked: root.run(["systemctl", "suspend"]) }
+            MenuRow { id: reboot; icon: ""; text: "Reboot"; onClicked: root.run(["systemctl", "reboot"]) }
+            MenuRow { id: shutdown; icon: ""; text: "Shut down"; tint: Theme.red; onClicked: root.run(["systemctl", "poweroff"]) }
 
             Separator {}
             MenuRow {
                 id: awake
-                icon: ""
+                icon: ""
                 text: "Keep awake"
                 selected: Awake.on
                 onClicked: Awake.toggle()
             }
-            MenuRow { id: saver; icon: ""; text: "Screensaver"; onClicked: { menu.open = false; Quickshell.execDetached(["qs", "ipc", "call", "screensaver", "start"]); } }
+            MenuRow { id: saver; icon: ""; text: "Screensaver"; onClicked: { menu.open = false; Quickshell.execDetached(["qs", "ipc", "call", "screensaver", "start"]); } }
 
             Separator { visible: root.hasTlp }
             Heading {
@@ -91,9 +91,9 @@ BarButton {
                     return `${h}h ${m}m ${root.charging ? "to full" : "left"}`;
                 }
             }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Performance"; selected: root.profile === "performance"; onClicked: root.setProfile("performance", "nvidia") }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Balanced"; selected: root.profile === "balanced"; onClicked: root.setProfile("balanced", "nvidia") }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Power saver"; selected: root.profile === "power-saver"; onClicked: root.setProfile("power-saver", "radeon") }
+            MenuRow { visible: root.hasTlp; icon: ""; text: "Performance"; selected: root.profile === "performance"; onClicked: root.setProfile("performance", "nvidia") }
+            MenuRow { visible: root.hasTlp; icon: ""; text: "Balanced"; selected: root.profile === "balanced"; onClicked: root.setProfile("balanced", "nvidia") }
+            MenuRow { visible: root.hasTlp; icon: ""; text: "Power saver"; selected: root.profile === "power-saver"; onClicked: root.setProfile("power-saver", "radeon") }
         }
     }
 

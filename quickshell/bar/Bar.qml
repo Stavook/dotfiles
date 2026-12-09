@@ -16,6 +16,13 @@ PanelWindow {
     exclusiveZone: Theme.barHeight
     color: "transparent"
 
+    // Keep awake (power menu, `qs ipc call awake toggle`): while on, the bar
+    // holds an idle inhibitor so hypridle never fires.
+    IdleInhibitor {
+        window: bar
+        enabled: Awake.on
+    }
+
     Item {
         anchors.fill: parent
 
@@ -38,7 +45,6 @@ PanelWindow {
             Media {}
             Utilities { barWindow: bar }
             Island {
-                AwakeButton { barWindow: bar }
                 BatteryButton {}
                 AudioButton {}
                 MicButton {}
