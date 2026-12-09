@@ -20,6 +20,9 @@ PanelWindow {
     property bool open: false
     property var keyHandler: null
     property int cursor: 0
+    // The keyboard marker stays hidden until a key is pressed, so a menu
+    // opened with the mouse shows no focused row.
+    property bool showCursor: false
     default property alias content: panel.content
 
     screen: anchorItem.QsWindow.window?.screen ?? null
@@ -42,6 +45,7 @@ PanelWindow {
             Menus.opened(popup);
             place();
             cursor = 0;
+            showCursor = false;
             Qt.callLater(() => { keys.forceActiveFocus(); popup.focusCursor(); });
         } else {
             Menus.closed(popup);
@@ -72,7 +76,7 @@ PanelWindow {
         const list = rows();
         if (list.length === 0) return;
         cursor = Math.max(0, Math.min(cursor, list.length - 1));
-        for (let i = 0; i < list.length; i++) list[i].kbFocus = (i === cursor);
+        for (let i = 0; i < list.length; i++) list[i].kbFocus = showCursor && i === cursor;
         const it = list[cursor];
         if (it.input) it.input.forceActiveFocus();
         else keys.forceActiveFocus();
@@ -89,7 +93,7 @@ PanelWindow {
     Timer { interval: 300; running: popup.open; repeat: true; onTriggered: popup.focusCursorQuiet() }
     function focusCursorQuiet() {
         const list = rows();
-        for (let i = 0; i < list.length; i++) list[i].kbFocus = (i === cursor);
+        for (let i = 0; i < list.length; i++) list[i].kbFocus = showCursor && i === cursor;
     }
 
     MouseArea {
@@ -106,6 +110,16 @@ PanelWindow {
             if (popup.keyHandler && popup.keyHandler(e)) { e.accepted = true; return; }
             const list = popup.rows();
             const it = list[popup.cursor];
+            // First navigation key only reveals the marker on the first row.
+            const nav = [Qt.Key_Down, Qt.Key_Up, Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_J, Qt.Key_K,
+                         Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space, Qt.Key_Left, Qt.Key_Right,
+                         Qt.Key_H, Qt.Key_L, Qt.Key_Delete];
+            if (!popup.showCursor && nav.includes(e.key)) {
+                popup.showCursor = true;
+                popup.focusCursor();
+                e.accepted = true;
+                return;
+            }
             switch (e.key) {
             case Qt.Key_Escape: popup.open = false; break;
             case Qt.Key_Down: case Qt.Key_Tab: case Qt.Key_J: popup.move(1); break;
