@@ -23,6 +23,7 @@ Scope {
         WlrLayershell.namespace: "quickshell-polkit"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        property KeyGrab grab: KeyGrab { active: win.visible }
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; bottom: true; left: true; right: true }
         color: Theme.alpha(Theme.darkerBg, 0.5)

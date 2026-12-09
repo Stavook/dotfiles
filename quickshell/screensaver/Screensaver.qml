@@ -13,6 +13,7 @@ import qs.widgets
 Scope {
     id: root
     property bool active: false
+    property KeyGrab grab: KeyGrab { active: root.active }
     property bool armed: false        // input only dismisses after the grace
 
     function start() {

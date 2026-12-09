@@ -31,6 +31,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-menu"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    property KeyGrab grab: KeyGrab { active: popup.open }
     // Respect the bar's zone, so the bar stays clickable while a menu is open.
     exclusionMode: ExclusionMode.Normal
     anchors { top: true; bottom: true; left: true; right: true }
