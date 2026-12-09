@@ -31,7 +31,42 @@ link() {
   echo "  linked: $target -> $src"
 }
 
+# ./install.sh               packages, config links, system settings, login screen
+# ./install.sh --links-only  only (re)create the config links, no sudo
+LINKS_ONLY=false
+[ "${1:-}" = "--links-only" ] && LINKS_ONLY=true
+
+PACMAN_PACKAGES=(
+  hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
+  hypridle hyprpaper grim slurp wl-clipboard brightnessctl
+  kitty zsh fastfetch dolphin sddm
+  playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio
+  qt6ct qt5-wayland qt6-wayland
+  ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
+  upower syncthing git base-devel
+)
+AUR_PACKAGES=(zen-browser-bin zsh-theme-powerlevel10k-git aether yaru-icon-theme)
+
 echo "Bootstrapping dotfiles from $DOTFILES_DIR"
+
+if ! $LINKS_ONLY; then
+  echo "== packages =="
+  sudo pacman -S --needed --noconfirm "${PACMAN_PACKAGES[@]}"
+
+  aur=""
+  for helper in paru yay; do
+    command -v "$helper" &>/dev/null && { aur="$helper"; break; }
+  done
+  if [ -z "$aur" ]; then
+    echo "  no AUR helper, building yay-bin"
+    build="$(mktemp -d)"
+    git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$build/yay-bin"
+    (cd "$build/yay-bin" && makepkg -si --noconfirm)
+    rm -rf "$build"
+    aur="yay"
+  fi
+  "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+fi
 
 echo "== app config directories =="
 link "$DOTFILES_DIR/quickshell" "$HOME/.config/quickshell"
@@ -85,6 +120,25 @@ if command -v systemctl &>/dev/null; then
   done
 fi
 
+# Aether's own templates for the apps Quickshell replaced must stay off (and
+# kitty/vencord on), or they'd fight aether/custom/. Aether creates the file on
+# first start, so this only runs once it exists.
+aether_settings="$HOME/.config/aether/settings.json"
+if [ -f "$aether_settings" ]; then
+  python3 - "$aether_settings" <<'PY'
+import json, sys
+p = sys.argv[1]
+d = json.load(open(p))
+apps = d.setdefault("includedApps", {})
+want = {"kitty": True, "vencord": True,
+        "hyprland": False, "hyprlock": False, "mako": False, "waybar": False, "wofi": False}
+if any(apps.get(k) != v for k, v in want.items()):
+    apps.update(want)
+    json.dump(d, open(p, "w"), indent=2)
+    print("  set Aether app toggles")
+PY
+fi
+
 # No theme is applied here on purpose, so re-running install.sh never overwrites
 # the one you picked. On a new machine, open Aether and apply a theme once.
 if ! command -v aether &>/dev/null; then
@@ -127,6 +181,17 @@ else
     else
       link "$DOTFILES_DIR/zen/chrome" "$zen_profile_dir/chrome"
     fi
+  fi
+fi
+
+if ! $LINKS_ONLY; then
+  echo "== system settings =="
+  "$DOTFILES_DIR/system/apply.sh"
+
+  # Login screen, once: after it the theme folder belongs to you.
+  if [ "$(stat -c %U /usr/share/sddm/themes/aether 2>/dev/null)" != "$USER" ]; then
+    echo "== login screen =="
+    "$DOTFILES_DIR/sddm/setup.sh"
   fi
 fi
 

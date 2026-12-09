@@ -65,45 +65,32 @@ On a new machine, in this order:
 
 1. **Older setup?** If the machine had the Kvantum/Breeze-based setup, clean it
    up first (see [Moving from an older setup](#moving-from-an-older-setup)).
-2. **Clone:** `git clone <this-repo> ~/Projects/dotfiles`
-3. **Install packages:** the [Prerequisites](#prerequisites) below.
-4. **Link configs:** `~/Projects/dotfiles/install.sh`. It symlinks every config into
-   place, is safe to re-run, and backs up any pre-existing real config
-   instead of overwriting it.
-5. **System settings** (needs sudo): `~/Projects/dotfiles/system/apply.sh`. Boot
-   (GRUB timeout and kernel options), earlyoom, swapfile, snapper limits, TLP
-   and services that slow boot. Per-machine values are in
-   `system/hosts/<hostname>.conf`; run it with `--check` first to see what it
-   would change. Safe to re-run.
-6. **Login screen** (needs sudo once): `~/Projects/dotfiles/sddm/setup.sh`. It installs the
-   theme into a directory you own, so every Aether apply updates the login
-   screen's colors and background.
-7. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
-   have them, open Aether, enable the `kitty` and `vencord` apps
-   and disable the built-in `hyprland`, `hyprlock`, `mako`, `waybar` and `wofi` apps (`aether/custom/` replaces
-   them), then apply a theme. `install.sh` never picks one, so it can't
+2. **Clone and install:**
+   ```
+   git clone <this-repo> ~/Projects/dotfiles && ~/Projects/dotfiles/install.sh
+   ```
+   This installs the packages (repo and AUR, building `yay` if there's no AUR
+   helper), symlinks every config (backing up any real file as `.bak`), applies
+   the system settings from `system/` (boot, earlyoom, swapfile, snapper, TLP,
+   services; per-machine values in `system/hosts/<hostname>.conf`) and sets up
+   the login screen theme once. It asks for sudo and is safe to re-run;
+   `install.sh --links-only` only redoes the links, and `system/apply.sh
+   --check` shows what the system step would change.
+3. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
+   have them, open Aether once, run `install.sh --links-only` again (it sets
+   Aether's app toggles once Aether has created its settings), then apply a
+   theme. `install.sh` never picks one, so it can't
    overwrite yours.
-8. **Vesktop:** Settings → Themes → enable `aether.theme.css` (Discord needs
+4. **Vesktop:** Settings → Themes → enable `aether.theme.css` (Discord needs
    internet to load the theme's base stylesheet).
-9. **Log out and back in.** The Qt and GTK environment variables are read at
+5. **Log out and back in.** The Qt and GTK environment variables are read at
    session start.
 
-## Prerequisites
+## Packages
 
-```
-sudo pacman -S hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell \
-  hypridle hyprpaper grim slurp wl-clipboard brightnessctl \
-  kitty zsh fastfetch dolphin \
-  playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio \
-  qt6ct qt5-wayland qt6-wayland \
-  ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
-```
-
-AUR (via `yay`/`paru`):
-
-```
-yay -S zen-browser-bin zsh-theme-powerlevel10k-git aether yaru-icon-theme
-```
+The lists are at the top of `install.sh` (`PACMAN_PACKAGES`, `AUR_PACKAGES`),
+plus the system ones in `system/hosts/default.conf`. Add new ones there so a
+fresh machine gets them.
 
 ## Moving from an older setup
 
