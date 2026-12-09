@@ -41,7 +41,7 @@ local themeOk, theme = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/aether-
 local borders, shadowColor = {}, nil
 if themeOk then
     borders = {
-        active_border   = "rgba(" .. theme.accent .. "ee)",
+        active_border   = "rgba(" .. theme.accent .. "b3)",
         inactive_border = "rgba(" .. theme.muted .. "aa)",
     }
     shadowColor = "rgba(" .. theme.shadow .. "ee)"
@@ -139,7 +139,8 @@ hl.config({
         gaps_in  = 5,
         gaps_out = { top = 4, right = 6, bottom = 4, left = 6 },
 
-        border_size = 2,
+        -- Blocky like the shell: thin square border, small hard shadow.
+        border_size = 1,
 
         col = borders,
 
@@ -153,8 +154,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
-        rounding_power = 2,
+        rounding       = 0,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
@@ -162,8 +162,9 @@ hl.config({
 
         shadow = {
             enabled      = true,
-            range        = 4,
-            render_power = 3,
+            range        = 1,
+            sharp        = true,
+            offset       = { 2, 2 },
             color        = shadowColor,
         },
 
