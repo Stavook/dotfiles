@@ -13,7 +13,7 @@ import qs.widgets
 Scope {
     id: root
     property bool active: false
-    property KeyGrab grab: KeyGrab { active: root.active }
+    property CloseOnSwitch closer: CloseOnSwitch { active: root.active; onSwitched: root.stop() }
     property bool armed: false        // input only dismisses after the grace
 
     function start() {
@@ -44,7 +44,7 @@ Scope {
             color: "black"
             WlrLayershell.namespace: "quickshell-screensaver"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: root.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: root.active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
 
