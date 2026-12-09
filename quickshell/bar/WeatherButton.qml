@@ -8,13 +8,13 @@ BarButton {
     visible: Weather.ready
     icon: Weather.icon
     text: Weather.temp + "°"
-    // Hover shows the details (the old tooltip), click refreshes.
-    onClicked: Weather.refresh()
+    // Click shows the details and refreshes them.
+    onClicked: card.toggle()
 
     Dropdown {
         id: card
         anchorItem: root
-        hoverSource: root
+        onOpenChanged: if (open) Weather.refresh()
         RowLayout {
             spacing: 16
             Icon { text: Weather.icon; size: 52; color: Theme.accent }

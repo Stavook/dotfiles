@@ -13,11 +13,12 @@ Item {
     implicitWidth: row.implicitWidth + padding * 2
     implicitHeight: Theme.barHeight
 
-    Behavior on implicitWidth { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
-
     RowLayout {
         id: row
-        anchors.centerIn: parent
+        // Pinned left with no width animation, so nothing slides when a
+        // title or item changes size.
+        x: island.padding
+        anchors.verticalCenter: parent.verticalCenter
         spacing: 0
     }
 }
