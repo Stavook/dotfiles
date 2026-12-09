@@ -64,12 +64,12 @@ On a new machine, in this order:
 
 1. **Older setup?** If the machine had the Kvantum/Breeze-based setup, clean it
    up first (see [Moving from an older setup](#moving-from-an-older-setup)).
-2. **Clone:** `git clone <this-repo> ~/dotfiles`
+2. **Clone:** `git clone <this-repo> ~/Projects/dotfiles`
 3. **Install packages:** the [Prerequisites](#prerequisites) below.
-4. **Link configs:** `~/dotfiles/install.sh`. It symlinks every config into
+4. **Link configs:** `~/Projects/dotfiles/install.sh`. It symlinks every config into
    place, is safe to re-run, and backs up any pre-existing real config
    instead of overwriting it.
-5. **Login screen** (needs sudo once): `~/dotfiles/sddm/setup.sh`. It installs the
+5. **Login screen** (needs sudo once): `~/Projects/dotfiles/sddm/setup.sh`. It installs the
    theme into a directory you own, so every Aether apply updates the login
    screen's colors and background.
 6. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
@@ -107,6 +107,12 @@ as `.bak`):
 
 ```
 sudo pacman -Rns kvantum kvantum-qt5 mpvpaper nwg-look
+```
+
+If it had the earlier waybar setup, Quickshell replaces these:
+
+```
+sudo pacman -Rns waybar wofi mako hyprlock hyprpolkitagent
 ```
 
 Also remove `plasma-integration`, `kde-gtk-config` and `breeze-gtk` if present,
