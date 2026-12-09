@@ -6,7 +6,7 @@ import qs.services
 import qs.widgets
 
 // Workspace numbers on this monitor: the active one is a solid accent block,
-// hover fills orange. The first block starts 3px from the screen edge.
+// hover fills orange. The first block starts 6px from the screen edge.
 Item {
     id: root
     required property var screen
@@ -15,12 +15,12 @@ Item {
         .filter(w => w.id > 0 && w.monitor === monitor)
         .sort((a, b) => a.id - b.id)
 
-    implicitWidth: row.implicitWidth + 13
+    implicitWidth: row.implicitWidth + 16
     implicitHeight: Theme.barHeight
 
     Row {
         id: row
-        x: 3
+        x: 6
         height: parent.height
         leftPadding: 0
         rightPadding: 2

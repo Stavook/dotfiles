@@ -13,9 +13,9 @@ BarButton {
     id: root
     icon: ""
     hoverTint: Theme.orange
-    // Last item on the right: the icon ends 3px from the screen edge, like
-    // the first workspace block on the left (6px padding minus 3).
-    Layout.rightMargin: -3
+    // Last item on the right: the icon ends 6px from the screen edge (its own
+    // 6px padding), like the first workspace block on the left.
+    Layout.rightMargin: 0
     onClicked: menu.toggle()
 
     readonly property var bat: UPower.displayDevice
