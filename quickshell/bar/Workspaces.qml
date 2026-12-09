@@ -5,8 +5,8 @@ import Quickshell.Hyprland
 import qs.services
 import qs.widgets
 
-// Workspace numbers on this monitor, styled like the old waybar: the active
-// one in the accent color, hover fills orange. The first number sits 20px
+// Workspace numbers on this monitor: the active one is a solid accent block,
+// hover fills orange. The first number sits 20px
 // from the screen edge (10 + 2 margin + 8 padding).
 Item {
     id: root
@@ -36,16 +36,15 @@ Item {
                 height: row.height
                 Rectangle {
                     anchors.fill: parent
-                    radius: 4
-                    color: ma.containsMouse ? Theme.orange : "transparent"
+                    color: ma.containsMouse ? Theme.orange : parent.active ? Theme.accent : "transparent"
                 }
                 Label {
                     id: num
                     anchors.centerIn: parent
                     text: parent.ws.id
                     font.pixelSize: Theme.barFontSize
-                    color: ma.containsMouse ? Theme.background
-                         : parent.active ? Theme.accent : Theme.foreground
+                    color: ma.containsMouse || parent.active ? Theme.background : Theme.foreground
+                    font.bold: parent.active
                 }
                 MouseArea {
                     id: ma

@@ -29,10 +29,13 @@ BarButton {
     Dropdown {
         id: menu
         anchorItem: root
+        name: "audio"
+        title: "sound"
+        badge: root.muted ? "muted" : Math.round(root.volume * 100) + "%"
         ColumnLayout {
             width: 330
             spacing: 2
-            Heading { text: "Sound" }
+            Heading { text: "volume" }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 8
@@ -48,7 +51,7 @@ BarButton {
                 }
                 Label { text: Math.round(root.volume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 44 }
             }
-            Label { text: "Output"; color: Theme.dimFg }
+            Heading { text: "output" }
             Repeater {
                 model: root.sinks
                 delegate: MenuRow {

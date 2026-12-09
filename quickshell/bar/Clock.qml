@@ -25,6 +25,17 @@ BarButton {
     Dropdown {
         id: cal
         anchorItem: clock
+        name: "calendar"
+        title: "calendar"
+        badge: Qt.formatDateTime(sys.date, "HH:mm")
+        // Left/Right change month, Backspace jumps to today.
+        keyHandler: e => {
+            if (e.key === Qt.Key_Left || e.key === Qt.Key_H) calView.offset--;
+            else if (e.key === Qt.Key_Right || e.key === Qt.Key_L) calView.offset++;
+            else if (e.key === Qt.Key_Backspace || e.key === Qt.Key_T) calView.offset = 0;
+            else return false;
+            return true;
+        }
         Calendar { id: calView; now: sys.date }
     }
 }

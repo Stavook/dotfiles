@@ -22,12 +22,14 @@ BarButton {
     Dropdown {
         id: menu
         anchorItem: root
+        name: "network"
+        title: "network"
         onOpenChanged: if (root.wifi) root.wifi.scannerEnabled = open
 
         ColumnLayout {
             width: 320
             spacing: 2
-            Heading { text: "Network" }
+            Heading { text: "wired"; visible: root.wired !== null }
 
             MenuRow {
                 visible: root.wired !== null
@@ -41,7 +43,7 @@ BarButton {
                 visible: root.wifi !== null
                 Layout.fillWidth: true
                 Layout.topMargin: 6
-                Label { text: "Wi-Fi"; color: Theme.dimFg; Layout.fillWidth: true }
+                Heading { text: "wi-fi" }
                 BarButton {
                     inMenu: true
                     icon: Networking.wifiEnabled ? "" : ""

@@ -66,7 +66,6 @@ ColumnLayout {
                 readonly property bool today: day.toDateString() === root.now.toDateString()
                 Layout.preferredWidth: 34
                 Layout.preferredHeight: 30
-                radius: 8
                 color: today ? Theme.accent : "transparent"
                 Label {
                     anchors.centerIn: parent

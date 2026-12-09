@@ -6,6 +6,7 @@ import qs.notifications
 import qs.launcher
 import qs.lock
 import qs.polkit
+import qs.screensaver
 
 ShellRoot {
     Variants {
@@ -17,4 +18,5 @@ ShellRoot {
     Launcher {}
     Lock {}
     Polkit {}
+    Screensaver {}
 }

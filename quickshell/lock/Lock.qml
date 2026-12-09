@@ -97,29 +97,38 @@ Scope {
                     text: Qt.formatDateTime(clock.date, "HH:mm")
                     font.pixelSize: 120
                     font.bold: true
+                    font.letterSpacing: 6
+                    color: Theme.accent
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy")
-                    font.pixelSize: 24
+                    text: Qt.formatDateTime(clock.date, "dddd dd.MM.yyyy").toUpperCase()
+                    font.pixelSize: 20
+                    font.letterSpacing: 4
                     color: Theme.dimFg
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 40
-                    text: Quickshell.env("USER")
-                    font.pixelSize: 20
+                    text: "▚ SESSION LOCKED // " + Quickshell.env("USER").toUpperCase()
+                    font.pixelSize: 16
+                    font.bold: true
+                    font.letterSpacing: 3
+                    color: Theme.background
+                    padding: 6
+                    leftPadding: 12
+                    rightPadding: 12
+                    Rectangle { anchors.fill: parent; z: -1; color: root.error ? Theme.red : Theme.accent }
                 }
 
                 Rectangle {
                     id: field
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 8
-                    implicitWidth: 300
+                    implicitWidth: 340
                     implicitHeight: 48
-                    radius: 24
-                    color: Theme.alpha(Theme.background, 0.75)
-                    border.width: 2
+                    color: Theme.alpha(Theme.background, 0.9)
+                    border.width: Theme.border
                     border.color: root.error ? Theme.red : root.busy ? Theme.orange : Theme.accent
 
                     property real shake: 0
@@ -144,7 +153,7 @@ Scope {
                         verticalAlignment: TextInput.AlignVCenter
                         horizontalAlignment: TextInput.AlignHCenter
                         echoMode: TextInput.Password
-                        passwordCharacter: "●"
+                        passwordCharacter: "■"
                         color: Theme.foreground
                         font.family: Theme.font
                         font.pixelSize: 18
@@ -160,7 +169,7 @@ Scope {
                             verticalAlignment: Text.AlignVCenter
                             horizontalAlignment: Text.AlignHCenter
                             visible: pass.text === ""
-                            text: root.busy ? "Checking…" : "Password"
+                            text: root.busy ? "> CHECKING…" : "> PASSWORD_"
                             color: Theme.muted
                             font: pass.font
                         }

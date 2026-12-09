@@ -10,13 +10,24 @@ Rectangle {
     required property var entry
     property bool live: false
     signal close()
+    // In the history list: Delete removes it, Enter too.
+    property bool navigable: !live
+    property bool kbFocus: false
+    function remove() { card.close() }
+    function activate() { card.close() }
 
     implicitWidth: 380
     implicitHeight: row.implicitHeight + 20
-    radius: Theme.radius
-    color: Theme.alpha(Theme.foreground, live ? 0.0 : 0.05)
+    color: kbFocus ? Theme.alpha(Theme.accent, 0.18) : live ? "transparent" : Theme.alpha(Theme.darkerBg, 0.5)
     border.width: live ? 0 : 1
-    border.color: entry.urgency === 2 ? Theme.red : Theme.alpha(Theme.foreground, 0.06)
+    border.color: kbFocus ? Theme.accent : Theme.alpha(Theme.foreground, 0.15)
+
+    // Urgency stripe on the left.
+    Rectangle {
+        width: 4
+        height: parent.height
+        color: card.entry.urgency === 2 ? Theme.red : card.entry.urgency === 0 ? Theme.muted : Theme.accent
+    }
 
     function ago(t) {
         const s = Math.floor((Date.now() - t) / 1000);
@@ -30,6 +41,7 @@ Rectangle {
         id: row
         anchors.fill: parent
         anchors.margins: 10
+        anchors.leftMargin: 14
         spacing: 10
 
         IconImage {
@@ -46,8 +58,9 @@ Rectangle {
             RowLayout {
                 Layout.fillWidth: true
                 Label {
-                    text: card.entry.summary || card.entry.app
+                    text: (card.entry.summary || card.entry.app).toUpperCase()
                     font.bold: true
+                    font.letterSpacing: 1
                     Layout.fillWidth: true
                 }
                 Label {

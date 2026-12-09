@@ -37,12 +37,14 @@ Island {
     Dropdown {
         id: card
         anchorItem: btn
+        name: "media"
+        title: "now playing"
+        badge: root.player?.isPlaying ? "▶ play" : "‖ pause"
         RowLayout {
             spacing: 14
             Rectangle {
                 Layout.preferredWidth: 96
                 Layout.preferredHeight: 96
-                radius: Theme.radius
                 color: Theme.surface
                 clip: true
                 Image {

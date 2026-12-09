@@ -16,6 +16,11 @@ Item {
     property int hpad: inMenu ? 8 : 6
     property real iconSize: inMenu ? 17 : Theme.barFontSize
     readonly property bool hovered: mouse.containsMouse
+    // Keyboard navigation inside a Dropdown.
+    property bool navigable: inMenu
+    property bool kbFocus: false
+    function activate() { btn.clicked({ button: Qt.LeftButton }) }
+    readonly property bool lit: inMenu && (kbFocus || hovered)
     signal clicked(var mouse)
     signal scrolled(int step)
 
@@ -26,10 +31,9 @@ Item {
     Rectangle {
         visible: btn.inMenu
         anchors.fill: parent
-        radius: height / 2
-        color: btn.active ? Theme.alpha(Theme.accent, 0.22)
-             : mouse.containsMouse ? Theme.alpha(Theme.foreground, 0.10) : "transparent"
-        Behavior on color { ColorAnimation { duration: 150 } }
+        color: btn.lit ? Theme.foreground : btn.active ? Theme.accent : "transparent"
+        border.width: btn.lit || btn.active ? 0 : 1
+        border.color: Theme.alpha(Theme.foreground, 0.25)
     }
 
     Row {
@@ -39,7 +43,7 @@ Item {
             visible: btn.icon !== ""
             text: btn.icon
             size: btn.iconSize
-            color: btn.inMenu && btn.active ? Theme.accent
+            color: btn.inMenu && (btn.lit || btn.active) ? Theme.background
                  : btn.hovered ? btn.hoverTint : btn.tint
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -47,7 +51,8 @@ Item {
             visible: btn.text !== ""
             // A space between icon and text, as in the waybar formats.
             text: (btn.icon !== "" ? " " : "") + btn.text
-            color: btn.hovered ? btn.hoverTint : btn.tint
+            color: btn.inMenu && (btn.lit || btn.active) ? Theme.background
+                 : btn.hovered ? btn.hoverTint : btn.tint
             font.pixelSize: btn.inMenu ? Theme.fontSize : Theme.barFontSize
             anchors.verticalCenter: parent.verticalCenter
         }

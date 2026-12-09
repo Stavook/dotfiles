@@ -1,58 +1,141 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.services
 
-// A card that drops down under a bar item. Clicking anywhere else closes it.
-PopupWindow {
+// A menu that drops down under a bar item, in a Panel. It covers the screen
+// below the bar (click outside to close) and takes the keyboard:
+//   Up/Down (or Tab)  move between rows      Enter    activate
+//   Left/Right        adjust (sliders)       Delete   remove (notifications)
+//   Escape            close
+// Rows opt in with `navigable: true` and get `kbFocus`, `activate()`, and
+// optionally `adjust(step)` / `remove()`. `keyHandler(event)` runs first and
+// returns true to take a key (the calendar uses it for months).
+PanelWindow {
     id: popup
     required property Item anchorItem
+    property string name: ""
+    property string title: ""
+    property string badge: ""
     property bool open: false
-    default property alias content: body.data
-    property int padding: 14
+    property var keyHandler: null
+    property int cursor: 0
+    default property alias content: panel.content
 
-    anchor.item: anchorItem
-    anchor.rect.x: 0
-    anchor.rect.y: anchorItem.height + 6
-    anchor.rect.width: anchorItem.width
-    anchor.rect.height: 1
-    anchor.edges: Edges.Bottom
-    anchor.gravity: Edges.Bottom
-
+    screen: anchorItem.QsWindow.window?.screen ?? null
     visible: open
     color: "transparent"
-    implicitWidth: card.width
-    implicitHeight: card.height
+    WlrLayershell.namespace: "quickshell-menu"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Respect the bar's zone, so the bar stays clickable while a menu is open.
+    exclusionMode: ExclusionMode.Normal
+    anchors { top: true; bottom: true; left: true; right: true }
 
     function toggle() { open = !open }
 
+    Component.onCompleted: if (name !== "") Menus.register(name, popup)
+    Component.onDestruction: Menus.unregister(popup)
 
-    HyprlandFocusGrab {
-        windows: [popup]
-        active: popup.visible
-        onCleared: popup.open = false
+    onOpenChanged: {
+        if (open) {
+            Menus.opened(popup);
+            place();
+            cursor = 0;
+            Qt.callLater(() => { keys.forceActiveFocus(); popup.focusCursor(); });
+        } else {
+            Menus.closed(popup);
+        }
     }
 
-    Rectangle {
-        id: card
-        width: body.childrenRect.width + popup.padding * 2
-        height: body.childrenRect.height + popup.padding * 2
-        radius: Theme.radius + 4
-        color: Theme.alpha(Theme.background, 0.95)
-        border.width: 1
-        border.color: Theme.alpha(Theme.accent, 0.45)
+    // Under the anchor item, kept on screen.
+    function place() {
+        const p = anchorItem.mapToItem(null, 0, 0);
+        const w = panel.implicitWidth;
+        panel.x = Math.max(8, Math.min(p.x + anchorItem.width / 2 - w / 2, width - w - 8));
+    }
 
-        opacity: popup.visible ? 1 : 0
-        transform: Translate { y: popup.visible ? 0 : -8; Behavior on y { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } } }
-        Behavior on opacity { NumberAnimation { duration: Theme.anim } }
+    // Navigable rows in visual order.
+    function rows() {
+        const out = [];
+        const walk = it => {
+            for (const c of it.children) {
+                if (!c.visible) continue;
+                if (c.navigable === true) out.push(c);
+                walk(c);
+            }
+        };
+        walk(panel);
+        return out;
+    }
 
-        Item {
-            id: body
-            x: popup.padding
-            y: popup.padding
-            width: childrenRect.width
-            height: childrenRect.height
-            focus: true
+    function focusCursor() {
+        const list = rows();
+        if (list.length === 0) return;
+        cursor = Math.max(0, Math.min(cursor, list.length - 1));
+        for (let i = 0; i < list.length; i++) list[i].kbFocus = (i === cursor);
+        const it = list[cursor];
+        if (it.input) it.input.forceActiveFocus();
+        else keys.forceActiveFocus();
+    }
+
+    function move(step) {
+        const n = rows().length;
+        if (n === 0) return;
+        cursor = (cursor + step + n) % n;
+        focusCursor();
+    }
+
+    // Rows appear and disappear (Wi-Fi lists, notifications): keep the marker right.
+    Timer { interval: 300; running: popup.open; repeat: true; onTriggered: popup.focusCursorQuiet() }
+    function focusCursorQuiet() {
+        const list = rows();
+        for (let i = 0; i < list.length; i++) list[i].kbFocus = (i === cursor);
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: popup.open = false
+    }
+
+    FocusScope {
+        id: keys
+        anchors.fill: parent
+        focus: true
+
+        Keys.onPressed: e => {
+            if (popup.keyHandler && popup.keyHandler(e)) { e.accepted = true; return; }
+            const list = popup.rows();
+            const it = list[popup.cursor];
+            switch (e.key) {
+            case Qt.Key_Escape: popup.open = false; break;
+            case Qt.Key_Down: case Qt.Key_Tab: case Qt.Key_J: popup.move(1); break;
+            case Qt.Key_Up: case Qt.Key_Backtab: case Qt.Key_K: popup.move(-1); break;
+            case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_Space:
+                if (it && it.activate) it.activate();
+                break;
+            case Qt.Key_Left: case Qt.Key_H:
+                if (it && it.adjust) it.adjust(-1); else return;
+                break;
+            case Qt.Key_Right: case Qt.Key_L:
+                if (it && it.adjust) it.adjust(1); else return;
+                break;
+            case Qt.Key_Delete:
+                if (it && it.remove) it.remove(); else return;
+                break;
+            default: return;
+            }
+            e.accepted = true;
+        }
+
+        // Keep clicks inside the panel from closing the menu.
+        MouseArea { x: panel.x; y: panel.y; width: panel.implicitWidth; height: panel.implicitHeight }
+
+        Panel {
+            id: panel
+            y: 6
+            title: popup.title
+            badge: popup.badge
         }
     }
 }

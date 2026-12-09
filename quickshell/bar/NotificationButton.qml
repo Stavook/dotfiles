@@ -19,6 +19,9 @@ BarButton {
     Dropdown {
         id: center
         anchorItem: root
+        name: "notifications"
+        title: "notifications"
+        badge: Notifs.history.length + " saved"
         onOpenChanged: if (!open) Notifs.markRead()
 
         ColumnLayout {
@@ -27,7 +30,7 @@ BarButton {
 
             RowLayout {
                 Layout.fillWidth: true
-                Heading { text: "Notifications"; Layout.fillWidth: true }
+                Heading { text: "history" }
                 BarButton {
                     inMenu: true
                     icon: Notifs.dnd ? "" : ""

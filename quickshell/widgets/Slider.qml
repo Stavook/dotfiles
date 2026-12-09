@@ -2,46 +2,51 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Horizontal 0..1 slider. Drag, click or scroll.
+// Horizontal 0..1 slider drawn as a row of blocks. Drag, click, scroll, or
+// Left/Right when it has the keyboard cursor.
 Item {
     id: root
     property real value: 0
+    property bool navigable: true
+    property bool kbFocus: false
+    readonly property int cells: 20
     signal moved(real value)
 
     Layout.fillWidth: true
-    implicitHeight: 22
+    implicitHeight: 18
 
     function set(v) { root.moved(Math.max(0, Math.min(1, v))) }
+    function adjust(step) { set(value + step * 0.05) }
+    function activate() {}
 
     Rectangle {
-        id: track
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
-        height: 6
-        radius: 3
-        color: Theme.alpha(Theme.foreground, 0.12)
-        Rectangle {
-            width: Math.min(1, root.value) * parent.width
-            height: parent.height
-            radius: 3
-            color: Theme.accent
-            Behavior on width { enabled: !ma.pressed; NumberAnimation { duration: 120 } }
-        }
-    }
-    Rectangle {
-        x: Math.min(1, root.value) * (parent.width - width)
-        anchors.verticalCenter: parent.verticalCenter
-        width: 16; height: 16; radius: 8
-        color: Theme.foreground
-        border.width: 3
+        anchors.fill: parent
+        anchors.margins: -3
+        color: "transparent"
+        border.width: root.kbFocus ? 1 : 0
         border.color: Theme.accent
     }
+
+    Row {
+        anchors.fill: parent
+        spacing: 2
+        Repeater {
+            model: root.cells
+            Rectangle {
+                required property int index
+                width: (root.width - (root.cells - 1) * 2) / root.cells
+                height: root.height
+                color: index < Math.round(Math.min(1, root.value) * root.cells)
+                    ? Theme.accent : Theme.alpha(Theme.foreground, 0.12)
+            }
+        }
+    }
+
     MouseArea {
-        id: ma
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onPressed: m => root.set(m.x / width)
         onPositionChanged: m => { if (pressed) root.set(m.x / width) }
-        onWheel: w => root.set(root.value + (w.angleDelta.y > 0 ? 0.05 : -0.05))
+        onWheel: w => root.adjust(w.angleDelta.y > 0 ? 1 : -1)
     }
 }

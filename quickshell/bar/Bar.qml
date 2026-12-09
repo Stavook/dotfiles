@@ -38,6 +38,7 @@ PanelWindow {
             Media {}
             Utilities { barWindow: bar }
             Island {
+                AwakeButton { barWindow: bar }
                 BatteryButton {}
                 AudioButton {}
                 MicButton {}

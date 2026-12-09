@@ -33,7 +33,11 @@ Singleton {
     readonly property int fontSize: 15      // dropdowns and popups
     readonly property int barFontSize: 18   // the bar, as in the old waybar
     readonly property int barHeight: 25   // same as the old waybar
-    readonly property int radius: 10
+    // Blocky look: square corners, solid borders, hard offset shadows.
+    readonly property int radius: 0
+    readonly property int border: 2
+    readonly property int shadow: 5
+    readonly property int titleHeight: 22
     readonly property int gap: 8
     readonly property int anim: 220
 

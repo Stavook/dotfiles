@@ -29,25 +29,23 @@ Scope {
 
         onVisibleChanged: if (visible) field.input.forceActiveFocus()
 
-        Rectangle {
-            anchors.centerIn: parent
-            width: 440
-            height: col.implicitHeight + 40
-            radius: Theme.radius + 6
-            color: Theme.alpha(Theme.background, 0.97)
-            border.width: 1
-            border.color: Theme.alpha(Theme.accent, 0.6)
+        Panel {
+            x: (win.width - implicitWidth) / 2
+            y: (win.height - implicitHeight) / 2
+            title: "authentication required"
+            badge: "polkit"
+            accentColor: Theme.orange
+            padding: 18
 
             ColumnLayout {
                 id: col
-                anchors.fill: parent
-                anchors.margins: 20
+                width: 420
                 spacing: 10
 
                 RowLayout {
                     spacing: 12
-                    Icon { text: ""; size: 26; color: Theme.accent }
-                    Heading { text: "Authentication required"; Layout.bottomMargin: 0 }
+                    Icon { text: ""; size: 26; color: Theme.orange }
+                    Label { text: "> ADMIN RIGHTS REQUESTED"; font.bold: true; font.letterSpacing: 2; color: Theme.orange }
                 }
                 Label {
                     text: win.flow?.message ?? ""
@@ -78,11 +76,13 @@ Scope {
                     Layout.alignment: Qt.AlignRight
                     MenuRow {
                         text: "Cancel"
+                        hint: "Esc"
                         Layout.fillWidth: false
                         onClicked: win.flow?.cancelAuthenticationRequest()
                     }
                     MenuRow {
                         text: "Authenticate"
+                        hint: "Enter"
                         Layout.fillWidth: false
                         selected: true
                         onClicked: { win.flow?.submit(field.text); field.text = ""; }
