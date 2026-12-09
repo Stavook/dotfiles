@@ -7,6 +7,7 @@ import qs.launcher
 import qs.lock
 import qs.polkit
 import qs.screensaver
+import qs.keybinds
 
 ShellRoot {
     Variants {
@@ -19,4 +20,5 @@ ShellRoot {
     Lock {}
     Polkit {}
     Screensaver {}
+    Keybinds {}
 }
