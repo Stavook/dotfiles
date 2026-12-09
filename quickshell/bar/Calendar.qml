@@ -28,7 +28,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        BarButton { icon: ""; onClicked: root.offset-- }
+        BarButton { inMenu: true; icon: ""; onClicked: root.offset-- }
         Label {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
@@ -37,7 +37,7 @@ ColumnLayout {
             font.bold: true
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.offset = 0 }
         }
-        BarButton { icon: ""; onClicked: root.offset++ }
+        BarButton { inMenu: true; icon: ""; onClicked: root.offset++ }
     }
 
     GridLayout {

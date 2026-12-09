@@ -17,7 +17,7 @@ BarButton {
     PwObjectTracker { objects: [root.sink] }
 
     icon: muted ? "" : headphones ? "" : volume > 0.66 ? "" : volume > 0.33 ? "" : ""
-    active: menu.open
+    tint: muted ? Theme.red : (sink?.name ?? "").startsWith("bluez") ? Theme.orange : Theme.foreground
     onClicked: m => {
         if (m.button === Qt.RightButton && sink) sink.audio.muted = !sink.audio.muted;
         else menu.toggle();
@@ -38,6 +38,7 @@ BarButton {
                 Layout.bottomMargin: 8
                 spacing: 10
                 BarButton {
+                    inMenu: true
                     icon: root.muted ? "" : ""
                     onClicked: if (root.sink) root.sink.audio.muted = !root.muted
                 }

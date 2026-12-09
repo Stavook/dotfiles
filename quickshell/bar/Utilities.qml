@@ -19,7 +19,7 @@ Island {
     Item {
         id: drawer
         clip: true
-        implicitHeight: Theme.barHeight - 12
+        implicitHeight: Theme.barHeight
         implicitWidth: root.open ? items.implicitWidth : 0
         opacity: root.open ? 1 : 0
         Behavior on implicitWidth { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
@@ -28,7 +28,7 @@ Island {
         RowLayout {
             id: items
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
+            spacing: 0
             Tray { barWindow: root.barWindow }
             BarButton {
                 visible: KeyboardLayout.label !== ""

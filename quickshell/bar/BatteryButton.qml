@@ -15,9 +15,10 @@ BarButton {
     property string gpuMode: ""
 
     visible: dev.isLaptopBattery && dev.isPresent
-    icon: charging ? "" : pct > 75 ? "" : pct > 40 ? "" : pct > 15 ? "" : ""
+    // Same four steps and colors as the old waybar module.
+    icon: charging ? "" : pct > 75 ? "" : pct > 50 ? "" : pct > 25 ? "" : ""
     text: pct + "%"
-    tint: !charging && pct <= 15 ? Theme.red : Theme.foreground
+    tint: dev.state === UPowerDeviceState.Charging ? Theme.accent : Theme.foreground
     active: menu.open
     onClicked: menu.toggle()
 

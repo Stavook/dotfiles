@@ -7,7 +7,10 @@ import qs.widgets
 BarButton {
     id: root
     icon: ""
-    tint: Theme.accent
+    hoverTint: Theme.orange
+    // Last item on the right: 14 + 6 padding = the 20px the first workspace
+    // number sits from the left edge.
+    Layout.rightMargin: 14
     active: menu.open
     onClicked: menu.toggle()
 

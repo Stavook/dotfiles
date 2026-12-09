@@ -4,22 +4,23 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Bell with an unread count. Click opens the history; right click toggles
-// do-not-disturb.
+// Bell with the number of saved notifications, as in the old waybar: click
+// toggles do-not-disturb (orange while on), right click clears, hovering shows
+// the list.
 BarButton {
     id: root
     icon: Notifs.dnd ? "" : ""
-    text: Notifs.unread > 0 ? Notifs.unread : ""
-    tint: Notifs.unread > 0 ? Theme.accent : Theme.foreground
-    active: center.open
+    text: Notifs.history.length > 0 ? Notifs.history.length : ""
+    tint: Notifs.dnd ? Theme.orange : Theme.foreground
     onClicked: m => {
-        if (m.button === Qt.RightButton) Notifs.dnd = !Notifs.dnd;
-        else center.toggle();
+        if (m.button === Qt.RightButton) Notifs.clear();
+        else Notifs.dnd = !Notifs.dnd;
     }
 
     Dropdown {
         id: center
         anchorItem: root
+        hoverSource: root
         onOpenChanged: if (!open) Notifs.markRead()
 
         ColumnLayout {
@@ -30,12 +31,13 @@ BarButton {
                 Layout.fillWidth: true
                 Heading { text: "Notifications"; Layout.fillWidth: true }
                 BarButton {
+                    inMenu: true
                     icon: Notifs.dnd ? "" : ""
                     text: Notifs.dnd ? "Silent" : "On"
                     active: Notifs.dnd
                     onClicked: Notifs.dnd = !Notifs.dnd
                 }
-                BarButton { icon: ""; onClicked: Notifs.clear() }
+                BarButton { inMenu: true; icon: ""; onClicked: Notifs.clear() }
             }
 
             Label {

@@ -14,9 +14,9 @@ BarButton {
     readonly property var activeWifi: wifi ? wifi.networks.values.find(n => n.connected) ?? null : null
 
     icon: wired ? ""
-        : activeWifi ? (activeWifi.signalStrength > 0.66 ? "" : activeWifi.signalStrength > 0.33 ? "" : "")
+        : activeWifi ? ""
         : ""
-    active: menu.open
+    tint: wired || activeWifi ? Theme.foreground : Theme.red
     onClicked: menu.toggle()
 
     Dropdown {
@@ -43,6 +43,7 @@ BarButton {
                 Layout.topMargin: 6
                 Label { text: "Wi-Fi"; color: Theme.dimFg; Layout.fillWidth: true }
                 BarButton {
+                    inMenu: true
                     icon: Networking.wifiEnabled ? "" : ""
                     active: Networking.wifiEnabled
                     onClicked: Networking.wifiEnabled = !Networking.wifiEnabled

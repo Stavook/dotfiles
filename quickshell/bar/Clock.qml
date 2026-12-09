@@ -4,24 +4,25 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Time on the bar. Click for the calendar; right click swaps in the date.
+// Time on the bar, as in the old waybar: click swaps in the date, hovering
+// shows the calendar, scroll (or the arrow keys) changes its month.
 BarButton {
     id: clock
     property bool showDate: false
 
     SystemClock { id: sys; precision: SystemClock.Minutes }
-    text: Qt.formatDateTime(sys.date, showDate ? "ddd dd MMM" : "HH:mm")
-    active: cal.open
+    text: Qt.formatDateTime(sys.date, showDate ? "dd-MM-yyyy" : "HH:mm")
+    hpad: 10
+    Layout.leftMargin: 6
+    Layout.rightMargin: 6
 
-
-    onClicked: m => {
-        if (m.button === Qt.RightButton) showDate = !showDate;
-        else cal.toggle();
-    }
+    onClicked: showDate = !showDate
+    onScrolled: s => calView.offset += s
 
     Dropdown {
         id: cal
         anchorItem: clock
-        Calendar { now: sys.date }
+        hoverSource: clock
+        Calendar { id: calView; now: sys.date }
     }
 }

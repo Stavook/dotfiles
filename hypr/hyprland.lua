@@ -383,9 +383,9 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 hl.layer_rule({
     name  = "blur-quickshell",
-    match = { namespace = "^quickshell-(bar|notifications)$" },
+    -- Notification popups only: the bar has no background, like the old waybar.
+    match = { namespace = "^quickshell-notifications$" },
     blur  = true,
-    -- Only blur behind the drawn islands, not the transparent rest of the bar.
     ignore_alpha = 0.3,
 })
 

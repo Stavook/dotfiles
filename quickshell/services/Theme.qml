@@ -30,8 +30,9 @@ Singleton {
     // Shared look.
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "lucide"
-    readonly property int fontSize: 15
-    readonly property int barHeight: 32
+    readonly property int fontSize: 15      // dropdowns and popups
+    readonly property int barFontSize: 18   // the bar, as in the old waybar
+    readonly property int barHeight: 25   // same as the old waybar
     readonly property int radius: 10
     readonly property int gap: 8
     readonly property int anim: 220

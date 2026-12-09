@@ -9,6 +9,6 @@ BarButton {
     readonly property bool muted: source?.audio?.muted ?? true
     PwObjectTracker { objects: [root.source] }
     icon: muted ? "" : ""
-    tint: muted ? Theme.muted : Theme.foreground
+    tint: muted ? Theme.red : Theme.foreground
     onClicked: if (source) source.audio.muted = !muted
 }

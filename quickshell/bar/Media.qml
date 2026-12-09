@@ -16,13 +16,17 @@ Island {
     BarButton {
         id: btn
         icon: root.player?.isPlaying ? "" : ""
-        tint: Theme.foreground
+        // Paused turns the whole module red, as in the old waybar.
+        tint: root.player?.isPlaying ? Theme.foreground : Theme.red
+        hpad: 10
+        Layout.leftMargin: 6
+        Layout.rightMargin: 6
+        Layout.minimumWidth: 220
         text: {
             if (!root.player) return "";
             const full = root.player.trackArtist ? `${root.player.trackTitle} - ${root.player.trackArtist}` : root.player.trackTitle;
             return full.length > 40 ? full.slice(0, 40) + "…" : full;
         }
-        active: card.open
         onClicked: m => {
             if (m.button === Qt.RightButton) root.player.next();
             else if (m.button === Qt.MiddleButton) card.toggle();
@@ -56,9 +60,9 @@ Island {
                 Label { text: root.player?.trackAlbum ?? ""; color: Theme.muted; font.pixelSize: Theme.fontSize - 2; Layout.fillWidth: true }
                 RowLayout {
                     Layout.topMargin: 6
-                    BarButton { icon: ""; onClicked: root.player.previous() }
-                    BarButton { icon: root.player?.isPlaying ? "" : ""; iconSize: 20; onClicked: root.player.togglePlaying() }
-                    BarButton { icon: ""; onClicked: root.player.next() }
+                    BarButton { inMenu: true; icon: ""; onClicked: root.player.previous() }
+                    BarButton { inMenu: true; icon: root.player?.isPlaying ? "" : ""; iconSize: 20; onClicked: root.player.togglePlaying() }
+                    BarButton { inMenu: true; icon: ""; onClicked: root.player.next() }
                 }
             }
         }

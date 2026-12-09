@@ -2,22 +2,29 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Clickable bar item: an optional icon and text, with a hover highlight.
+// Clickable item: an optional icon and text. On the bar it looks like the old
+// waybar modules (18px, 6px padding, no background). Inside a dropdown set
+// `inMenu: true` for the smaller size and a hover highlight.
 Item {
     id: btn
     property string icon: ""
     property string text: ""
     property color tint: Theme.foreground
+    property color hoverTint: tint
     property bool active: false
-    property real iconSize: 17
+    property bool inMenu: false
+    property int hpad: inMenu ? 8 : 6
+    property real iconSize: inMenu ? 17 : Theme.barFontSize
+    readonly property bool hovered: mouse.containsMouse
     signal clicked(var mouse)
     signal scrolled(int step)
 
-    implicitWidth: row.implicitWidth + 16
-    implicitHeight: Theme.barHeight - 12
+    implicitWidth: row.implicitWidth + hpad * 2
+    implicitHeight: inMenu ? 28 : Theme.barHeight
     Layout.alignment: Qt.AlignVCenter
 
     Rectangle {
+        visible: btn.inMenu
         anchors.fill: parent
         radius: height / 2
         color: btn.active ? Theme.alpha(Theme.accent, 0.22)
@@ -25,20 +32,24 @@ Item {
         Behavior on color { ColorAnimation { duration: 150 } }
     }
 
-    RowLayout {
+    Row {
         id: row
         anchors.centerIn: parent
-        spacing: 6
         Icon {
             visible: btn.icon !== ""
             text: btn.icon
             size: btn.iconSize
-            color: btn.active ? Theme.accent : btn.tint
+            color: btn.inMenu && btn.active ? Theme.accent
+                 : btn.hovered ? btn.hoverTint : btn.tint
+            anchors.verticalCenter: parent.verticalCenter
         }
         Label {
             visible: btn.text !== ""
-            text: btn.text
-            color: btn.tint
+            // A space between icon and text, as in the waybar formats.
+            text: (btn.icon !== "" ? " " : "") + btn.text
+            color: btn.hovered ? btn.hoverTint : btn.tint
+            font.pixelSize: btn.inMenu ? Theme.fontSize : Theme.barFontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 

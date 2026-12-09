@@ -12,15 +12,12 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell-bar"
     anchors { top: true; left: true; right: true }
-    implicitHeight: Theme.barHeight + 4
+    implicitHeight: Theme.barHeight
     exclusiveZone: Theme.barHeight
     color: "transparent"
 
     Item {
         anchors.fill: parent
-        anchors.topMargin: 4
-        anchors.leftMargin: 6
-        anchors.rightMargin: 6
 
         Island {
             anchors.left: parent.left
@@ -37,7 +34,7 @@ PanelWindow {
         RowLayout {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+            spacing: 0
             Media {}
             Utilities { barWindow: bar }
             Island {

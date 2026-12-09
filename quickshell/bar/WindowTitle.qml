@@ -11,9 +11,10 @@ Label {
     readonly property var win: Hyprland.activeToplevel
     readonly property bool here: win !== null && win.monitor === Hyprland.monitorFor(screen)
     visible: here && text !== ""
-    text: here ? win.title : ""
-    Layout.maximumWidth: 320
-    color: Theme.dimFg
-    leftPadding: 6
-    rightPadding: 8
+    // At most 30 characters, as waybar's max-length did.
+    text: !here ? "" : win.title.length > 30 ? win.title.slice(0, 29) + "…" : win.title
+    color: Theme.foreground
+    font.pixelSize: Theme.barFontSize
+    leftPadding: 10
+    rightPadding: 10
 }
