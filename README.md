@@ -47,6 +47,7 @@
 | `fontconfig/` | Default font substitution (JetBrainsMono Nerd Font) |
 | `sddm/` | Login screen theme |
 | `tlp/` | TLP power settings for the laptop |
+| `system/` | Boot, swap, OOM, snapshot and service settings, applied with `system/apply.sh` (per-host values in `system/hosts/`) |
 
 ## How theming works
 
@@ -69,17 +70,22 @@ On a new machine, in this order:
 4. **Link configs:** `~/Projects/dotfiles/install.sh`. It symlinks every config into
    place, is safe to re-run, and backs up any pre-existing real config
    instead of overwriting it.
-5. **Login screen** (needs sudo once): `~/Projects/dotfiles/sddm/setup.sh`. It installs the
+5. **System settings** (needs sudo): `~/Projects/dotfiles/system/apply.sh`. Boot
+   (GRUB timeout and kernel options), earlyoom, swapfile, snapper limits, TLP
+   and services that slow boot. Per-machine values are in
+   `system/hosts/<hostname>.conf`; run it with `--check` first to see what it
+   would change. Safe to re-run.
+6. **Login screen** (needs sudo once): `~/Projects/dotfiles/sddm/setup.sh`. It installs the
    theme into a directory you own, so every Aether apply updates the login
    screen's colors and background.
-6. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
+7. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
    have them, open Aether, enable the `kitty` and `vencord` apps
    and disable the built-in `hyprland`, `hyprlock`, `mako`, `waybar` and `wofi` apps (`aether/custom/` replaces
    them), then apply a theme. `install.sh` never picks one, so it can't
    overwrite yours.
-7. **Vesktop:** Settings → Themes → enable `aether.theme.css` (Discord needs
+8. **Vesktop:** Settings → Themes → enable `aether.theme.css` (Discord needs
    internet to load the theme's base stylesheet).
-8. **Log out and back in.** The Qt and GTK environment variables are read at
+9. **Log out and back in.** The Qt and GTK environment variables are read at
    session start.
 
 ## Prerequisites
