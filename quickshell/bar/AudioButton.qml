@@ -51,14 +51,13 @@ BarButton {
                     onMoved: v => { if (root.sink) root.sink.audio.volume = v }
                 }
                 Label { text: Math.round(root.volume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 44 }
-            }
-            MenuRow {
-                visible: root.source !== null
-                icon: root.micMuted ? "" : ""
-                text: "Microphone"
-                detail: root.micMuted ? "off" : "on"
-                tint: root.micMuted ? Theme.red : Theme.foreground
-                onClicked: if (root.source) root.source.audio.muted = !root.micMuted
+                BarButton {
+                    visible: root.source !== null
+                    inMenu: true
+                    icon: root.micMuted ? "" : ""
+                    tint: root.micMuted ? Theme.red : Theme.foreground
+                    onClicked: if (root.source) root.source.audio.muted = !root.micMuted
+                }
             }
             Separator {}
             Repeater {
