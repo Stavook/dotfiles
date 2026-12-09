@@ -47,7 +47,6 @@ PanelWindow {
             Island {
                 BatteryButton {}
                 AudioButton {}
-                MicButton {}
                 PowerButton {}
             }
         }

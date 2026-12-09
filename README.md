@@ -27,7 +27,7 @@
 - **Bar with a utilities drawer.** Workspaces and window title on the left,
   clock in the middle; on the right Spotify, a drawer (tray, keyboard layout,
   network, brightness, notifications, share, weather) and the status group
-  (keep-awake, battery, audio, mic, power).
+  (battery, audio with mic, power).
 - **Power menu.** Lock, log out, suspend, reboot, shut down, keep-awake and the
   screensaver; on the laptop also battery state and TLP profiles
   (performance / balanced / power saver with the GPU to match).

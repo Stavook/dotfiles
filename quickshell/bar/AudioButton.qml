@@ -14,7 +14,12 @@ BarButton {
     readonly property bool headphones: (sink?.description ?? "").toLowerCase().match(/headphone|headset/) !== null
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
 
-    PwObjectTracker { objects: [root.sink] }
+    // Default input, controlled from the menu (the mic has no bar item).
+    readonly property var source: Pipewire.defaultAudioSource
+    readonly property bool micMuted: source?.audio?.muted ?? true
+    readonly property real micVolume: source?.audio?.volume ?? 0
+
+    PwObjectTracker { objects: [root.sink, root.source] }
 
     icon: muted ? "" : headphones ? "" : volume > 0.66 ? "" : volume > 0.33 ? "" : ""
     tint: muted ? Theme.red : (sink?.name ?? "").startsWith("bluez") ? Theme.orange : Theme.foreground
@@ -47,6 +52,23 @@ BarButton {
                     onMoved: v => { if (root.sink) root.sink.audio.volume = v }
                 }
                 Label { text: Math.round(root.volume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 44 }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.bottomMargin: 8
+                spacing: 10
+                visible: root.source !== null
+                BarButton {
+                    inMenu: true
+                    icon: root.micMuted ? "" : ""
+                    tint: root.micMuted ? Theme.red : Theme.foreground
+                    onClicked: if (root.source) root.source.audio.muted = !root.micMuted
+                }
+                Slider {
+                    value: root.micVolume
+                    onMoved: v => { if (root.source) root.source.audio.volume = v }
+                }
+                Label { text: Math.round(root.micVolume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 44 }
             }
             Separator {}
             Repeater {
