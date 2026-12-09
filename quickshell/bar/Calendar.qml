@@ -19,12 +19,6 @@ ColumnLayout {
         else if (e.key === Qt.Key_Backspace) offset = 0;
     }
 
-    Label {
-        text: Qt.formatDate(root.now, "dddd, d MMMM yyyy")
-        color: Theme.dimFg
-        font.pixelSize: Theme.fontSize - 2
-        Layout.alignment: Qt.AlignHCenter
-    }
 
     RowLayout {
         Layout.fillWidth: true

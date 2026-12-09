@@ -51,8 +51,6 @@ BarButton {
     Dropdown {
         id: menu
         name: "power"
-        title: "power"
-        badge: Quickshell.env("USER") + "@" + root.host
         anchorItem: root
         keyHandler: e => {
             const keys = { [Qt.Key_L]: lock, [Qt.Key_O]: logout, [Qt.Key_S]: suspend,
@@ -64,52 +62,39 @@ BarButton {
         }
 
         ColumnLayout {
-            width: 300
-            spacing: 2
+            width: 200
+            spacing: 0
 
-            Heading { text: "session" }
-            MenuRow { id: lock; icon: ""; text: "Lock"; hint: "L"; onClicked: root.run(["loginctl", "lock-session"]) }
-            MenuRow { id: logout; icon: ""; text: "Log out"; hint: "O"; onClicked: root.run(["hyprctl", "dispatch", "hl.dsp.exit()"]) }
-            MenuRow { id: suspend; icon: ""; text: "Suspend"; hint: "S"; onClicked: root.run(["systemctl", "suspend"]) }
-            MenuRow { id: reboot; icon: ""; text: "Reboot"; hint: "R"; onClicked: root.run(["systemctl", "reboot"]) }
-            MenuRow { id: shutdown; icon: ""; text: "Shut down"; hint: "P"; tint: Theme.red; onClicked: root.run(["systemctl", "poweroff"]) }
+            MenuRow { id: lock; icon: ""; text: "Lock"; onClicked: root.run(["loginctl", "lock-session"]) }
+            MenuRow { id: logout; icon: ""; text: "Log out"; onClicked: root.run(["hyprctl", "dispatch", "hl.dsp.exit()"]) }
+            MenuRow { id: suspend; icon: ""; text: "Suspend"; onClicked: root.run(["systemctl", "suspend"]) }
+            MenuRow { id: reboot; icon: ""; text: "Reboot"; onClicked: root.run(["systemctl", "reboot"]) }
+            MenuRow { id: shutdown; icon: ""; text: "Shut down"; tint: Theme.red; onClicked: root.run(["systemctl", "poweroff"]) }
 
-            Heading { text: "idle" }
+            Separator {}
             MenuRow {
                 id: awake
                 icon: ""
                 text: "Keep awake"
-                detail: Awake.on ? "ON" : "OFF"
-                hint: "A"
                 selected: Awake.on
                 onClicked: Awake.toggle()
             }
-            MenuRow { id: saver; icon: ""; text: "Screensaver now"; hint: "Z"; onClicked: { menu.open = false; Quickshell.execDetached(["qs", "ipc", "call", "screensaver", "start"]); } }
+            MenuRow { id: saver; icon: ""; text: "Screensaver"; onClicked: { menu.open = false; Quickshell.execDetached(["qs", "ipc", "call", "screensaver", "start"]); } }
 
-            Heading { visible: root.hasBattery || root.hasTlp; text: "battery" }
-            Label {
+            Separator { visible: root.hasTlp }
+            Heading {
                 visible: root.hasBattery
-                Layout.leftMargin: 12
-                Layout.bottomMargin: 4
-                color: Theme.dimFg
                 text: {
-                    const pct = Math.round(root.bat.percentage * 100);
                     const t = root.charging ? root.bat.timeToFull : root.bat.timeToEmpty;
-                    const bar = "█".repeat(Math.round(pct / 10)) + "░".repeat(10 - Math.round(pct / 10));
-                    if (!t) return `${bar} ${pct}%  ${root.charging ? "charging" : "on battery"}`;
+                    if (!t) return root.charging ? "charging" : "on battery";
                     const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
-                    return `${bar} ${pct}%  ${h}h${m}m ${root.charging ? "to full" : "left"}`;
+                    return `${h}h ${m}m ${root.charging ? "to full" : "left"}`;
                 }
             }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Performance"; detail: "NVIDIA"; selected: root.profile === "performance"; onClicked: root.setProfile("performance", "nvidia") }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Balanced"; detail: "NVIDIA"; selected: root.profile === "balanced"; onClicked: root.setProfile("balanced", "nvidia") }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Power saver"; detail: "Radeon"; selected: root.profile === "power-saver"; onClicked: root.setProfile("power-saver", "radeon") }
+            MenuRow { visible: root.hasTlp; icon: ""; text: "Performance"; selected: root.profile === "performance"; onClicked: root.setProfile("performance", "nvidia") }
+            MenuRow { visible: root.hasTlp; icon: ""; text: "Balanced"; selected: root.profile === "balanced"; onClicked: root.setProfile("balanced", "nvidia") }
+            MenuRow { visible: root.hasTlp; icon: ""; text: "Power saver"; selected: root.profile === "power-saver"; onClicked: root.setProfile("power-saver", "radeon") }
         }
     }
 
-    property string host: ""
-    FileView {
-        path: "/etc/hostname"
-        onLoaded: root.host = text().trim()
-    }
 }

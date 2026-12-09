@@ -35,8 +35,8 @@ Singleton {
     readonly property int barHeight: 25   // same as the old waybar
     // Blocky look: square corners, solid borders, hard offset shadows.
     readonly property int radius: 0
-    readonly property int border: 2
-    readonly property int shadow: 5
+    readonly property int border: 1
+    readonly property int shadow: 3
     readonly property int titleHeight: 22
     readonly property int gap: 8
     readonly property int anim: 220

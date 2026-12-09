@@ -101,8 +101,6 @@ PanelWindow {
     Panel {
         x: (root.width - implicitWidth) / 2
         y: Math.max(40, root.height * 0.10)
-        title: "keybinds"
-        badge: root.binds.length + " binds // hyprland.lua"
         padding: 12
 
         MouseArea { width: 900; height: Math.min(root.height * 0.72, 640) }   // keep clicks inside

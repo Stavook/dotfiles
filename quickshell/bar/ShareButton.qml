@@ -25,12 +25,6 @@ BarButton {
         actionProc.command = ["python3", root.script].concat(args);
         actionProc.running = true;
     }
-    function size(n) {
-        const u = ["B", "K", "M", "G"];
-        let i = 0;
-        while (n >= 1024 && i < 3) { n /= 1024; i++; }
-        return (i ? n.toFixed(1) : n) + u[i];
-    }
 
     Process {
         id: statusProc
@@ -75,34 +69,19 @@ BarButton {
         id: menu
         anchorItem: root
         name: "share"
-        title: "share"
-        badge: root.st.ready ? (root.st.state ?? "") : "not set up"
         onOpenChanged: if (open) { root.refresh(); root.message = ""; root.pairing = false; }
 
-        ColumnLayout {
-            width: 380
-            spacing: 2
+        // Drop files from a file manager anywhere on the menu to share them.
+        DropArea {
+            width: shareCol.implicitWidth
+            height: shareCol.implicitHeight
+            onDropped: d => { if (d.hasUrls) root.run(["add"].concat(d.urls.map(u => u.toString()))); }
+        }
 
-            // Drag files from a file manager onto the menu to share them.
-            DropArea {
-                Layout.fillWidth: true
-                Layout.preferredHeight: drop.implicitHeight
-                onDropped: d => { if (d.hasUrls) root.run(["add"].concat(d.urls.map(u => u.toString()))); }
-                Rectangle {
-                    id: drop
-                    anchors.fill: parent
-                    implicitHeight: 34
-                    color: parent.containsDrag ? Theme.alpha(Theme.accent, 0.25) : "transparent"
-                    border.width: 1
-                    border.color: Theme.alpha(Theme.accent, parent.containsDrag ? 1 : 0.4)
-                    Label {
-                        anchors.centerIn: parent
-                        text: parent.parent.containsDrag ? "> RELEASE TO SHARE" : "drop files here  ·  ~/Share"
-                        color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
-                    }
-                }
-            }
+        ColumnLayout {
+            id: shareCol
+            width: 280
+            spacing: 0
 
             MenuRow {
                 visible: !root.st.ready
@@ -120,8 +99,7 @@ BarButton {
                     icon: modelData.name.toLowerCase().match(/phone|pixel|android/) ? ""
                         : modelData.name.toLowerCase().match(/pi|server|nas/) ? "" : ""
                     text: modelData.name
-                    detail: (modelData.online ? "online" : "offline")
-                        + (modelData.shared ? (modelData.completion !== null ? ` · ${modelData.completion}%` : " · shared") : " · off")
+                    detail: !modelData.shared ? "off" : modelData.online ? (modelData.completion !== null && modelData.completion < 100 ? modelData.completion + "%" : "on") : "offline"
                     selected: modelData.shared
                     tint: modelData.online ? Theme.foreground : Theme.muted
                     onClicked: root.run(["toggle", modelData.id])
@@ -134,28 +112,26 @@ BarButton {
                 Layout.leftMargin: 12
             }
 
-            Heading { text: "files (" + root.st.count + ")" }
+            Heading { visible: root.st.count > 0; text: "recent" }
             Repeater {
-                model: root.st.files
+                model: root.st.files.slice(0, 5)
                 delegate: MenuRow {
                     required property var modelData
                     icon: modelData.dir ? "" : ""
-                    text: modelData.name.length > 30 ? modelData.name.slice(0, 29) + "…" : modelData.name
-                    detail: modelData.dir ? "dir" : root.size(modelData.size)
+                    text: modelData.name.length > 26 ? modelData.name.slice(0, 25) + "…" : modelData.name
                     onClicked: { menu.open = false; Quickshell.execDetached(["xdg-open", modelData.path]); }
                 }
             }
 
-            Heading { text: "actions" }
+            Separator {}
             MenuRow { icon: ""; text: "Add files…"; onClicked: picker.running = true }
             MenuRow { icon: ""; text: "Open ~/Share"; onClicked: { menu.open = false; Quickshell.execDetached(["xdg-open", root.st.path ?? (Quickshell.env("HOME") + "/Share")]); } }
             MenuRow {
                 icon: ""
-                text: "Copy this device's ID"
-                detail: (root.st.myId ?? "").slice(0, 7)
-                onClicked: { Quickshell.execDetached(["wl-copy", root.st.myId ?? ""]); root.message = "device ID copied: paste it on the other device"; }
+                text: "Copy device ID"
+                onClicked: { Quickshell.execDetached(["wl-copy", root.st.myId ?? ""]); root.message = "copied"; }
             }
-            MenuRow { icon: ""; text: "Pair a device…"; selected: root.pairing; onClicked: root.pairing = !root.pairing }
+            MenuRow { icon: ""; text: "Pair device…"; selected: root.pairing; onClicked: root.pairing = !root.pairing }
             TextField {
                 visible: root.pairing
                 placeholder: "paste its device ID, Enter"

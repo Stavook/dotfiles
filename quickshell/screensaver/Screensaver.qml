@@ -109,8 +109,6 @@ Scope {
             // Clock in a blocky panel; it drifts slowly to avoid burn-in.
             Panel {
                 id: clockPanel
-                title: "standby"
-                badge: Qt.formatDateTime(clock.date, "ddd dd.MM.yyyy")
                 padding: 24
                 property real fx: 0.5
                 property real fy: 0.45
@@ -129,14 +127,12 @@ Scope {
                         text: Qt.formatDateTime(clock.date, "HH:mm")
                         font.pixelSize: 110
                         font.bold: true
-                        font.letterSpacing: 6
                         color: Theme.accent
                     }
                     Label {
                         Layout.alignment: Qt.AlignHCenter
-                        text: "> SYSTEM IDLE " + Qt.formatDateTime(clock.date, "ss") + (clock.date.getSeconds() % 2 ? " █" : " _")
+                        text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
                         font.pixelSize: 16
-                        font.letterSpacing: 3
                         color: Theme.dimFg
                     }
                 }

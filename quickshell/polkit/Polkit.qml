@@ -32,20 +32,18 @@ Scope {
         Panel {
             x: (win.width - implicitWidth) / 2
             y: (win.height - implicitHeight) / 2
-            title: "authentication required"
-            badge: "polkit"
             accentColor: Theme.orange
-            padding: 18
+            padding: 14
 
             ColumnLayout {
                 id: col
-                width: 420
+                width: 380
                 spacing: 10
 
                 RowLayout {
                     spacing: 12
                     Icon { text: ""; size: 26; color: Theme.orange }
-                    Label { text: "> ADMIN RIGHTS REQUESTED"; font.bold: true; font.letterSpacing: 2; color: Theme.orange }
+                    Label { text: "Authentication required"; font.bold: true }
                 }
                 Label {
                     text: win.flow?.message ?? ""
@@ -76,13 +74,11 @@ Scope {
                     Layout.alignment: Qt.AlignRight
                     MenuRow {
                         text: "Cancel"
-                        hint: "Esc"
                         Layout.fillWidth: false
                         onClicked: win.flow?.cancelAuthenticationRequest()
                     }
                     MenuRow {
                         text: "Authenticate"
-                        hint: "Enter"
                         Layout.fillWidth: false
                         selected: true
                         onClicked: { win.flow?.submit(field.text); field.text = ""; }

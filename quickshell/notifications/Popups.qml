@@ -35,18 +35,18 @@ PanelWindow {
                 required property var modelData
                 readonly property var n: modelData
                 Layout.fillWidth: true
-                implicitHeight: inner.implicitHeight + 8 + Theme.titleHeight
+                implicitHeight: inner.implicitHeight + 8
                 readonly property color tone: n.urgency === NotificationUrgency.Critical ? Theme.red
                             : n.urgency === NotificationUrgency.Low ? Theme.muted : Theme.accent
                 color: Theme.alpha(Theme.background, 0.97)
                 border.width: Theme.border
-                border.color: tone
+                border.color: Theme.alpha(tone, 0.7)
 
                 // Hard shadow.
                 Rectangle {
                     x: Theme.shadow; y: Theme.shadow; z: -2
                     width: parent.width; height: parent.height
-                    color: Theme.alpha(popup.tone, 0.30)
+                    color: Theme.alpha(Theme.darkerBg, 0.7)
                 }
 
                 opacity: 0
@@ -61,33 +61,10 @@ PanelWindow {
                     onTriggered: popup.n.expire()
                 }
 
-                // Title strip with the app name.
-                Rectangle {
-                    x: Theme.border; y: Theme.border
-                    width: parent.width - Theme.border * 2
-                    height: Theme.titleHeight
-                    color: popup.tone
-                    Text {
-                        anchors.left: parent.left; anchors.leftMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "▚ " + (popup.n.appName || "notification").toUpperCase()
-                        color: Theme.background
-                        font.family: Theme.font; font.pixelSize: 12; font.bold: true; font.letterSpacing: 2
-                    }
-                    Text {
-                        anchors.right: parent.right; anchors.rightMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "[X]"
-                        color: Theme.background
-                        font.family: Theme.font; font.pixelSize: 11; font.bold: true
-                    }
-                }
-
                 ColumnLayout {
                     id: inner
                     anchors.fill: parent
                     anchors.margins: 4
-                    anchors.topMargin: 4 + Theme.titleHeight
                     spacing: 0
 
                     NotificationCard {

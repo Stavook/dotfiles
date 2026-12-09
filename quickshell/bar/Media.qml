@@ -38,8 +38,6 @@ Island {
         id: card
         anchorItem: btn
         name: "media"
-        title: "now playing"
-        badge: root.player?.isPlaying ? "▶ play" : "‖ pause"
         RowLayout {
             spacing: 14
             Rectangle {

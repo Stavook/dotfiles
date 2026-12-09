@@ -32,8 +32,6 @@ Item {
         visible: btn.inMenu
         anchors.fill: parent
         color: btn.lit ? Theme.foreground : btn.active ? Theme.accent : "transparent"
-        border.width: btn.lit || btn.active ? 0 : 1
-        border.color: Theme.alpha(Theme.foreground, 0.25)
     }
 
     Row {

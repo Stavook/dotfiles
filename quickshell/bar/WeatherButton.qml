@@ -15,8 +15,6 @@ BarButton {
         id: card
         anchorItem: root
         name: "weather"
-        title: "weather"
-        badge: Weather.city
         onOpenChanged: if (open) Weather.refresh()
         RowLayout {
             spacing: 16

@@ -20,8 +20,6 @@ BarButton {
         id: center
         anchorItem: root
         name: "notifications"
-        title: "notifications"
-        badge: Notifs.history.length + " saved"
         onOpenChanged: if (!open) Notifs.markRead()
 
         ColumnLayout {
@@ -30,7 +28,7 @@ BarButton {
 
             RowLayout {
                 Layout.fillWidth: true
-                Heading { text: "history" }
+                Item { Layout.fillWidth: true }
                 BarButton {
                     inMenu: true
                     icon: Notifs.dnd ? "" : ""

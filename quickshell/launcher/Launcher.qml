@@ -8,16 +8,16 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// App launcher (SUPER+SPACE, `qs ipc call launcher toggle`). Apps are grouped
-// by their desktop-file categories in a column on the left.
-//   type        search all apps            Left/Right, Tab   change category
-//   Up/Down     move                       PgUp/PgDn         jump 8
-//   Enter       launch                     Escape            close (or clear search)
+// App launcher (SUPER+SPACE, `qs ipc call launcher toggle`). One column:
+// search on top, then the apps under collapsible categories (from their
+// desktop files). Typing shows every match, categories opened.
+//   Up/Down     move                 Enter     launch / open-close category
+//   Right/Left  open / close         Escape    clear search, then close
 PanelWindow {
     id: root
     property bool open: false
     property int selected: 0
-    property int category: 0
+    property var expanded: ({})
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     visible: open
@@ -26,52 +26,35 @@ PanelWindow {
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
-    color: Theme.alpha(Theme.darkerBg, 0.55)
+    color: Theme.alpha(Theme.darkerBg, 0.4)
 
     function toggle() {
         open = !open;
-        if (open) { search.text = ""; selected = 0; category = 0; search.input.forceActiveFocus(); }
+        if (open) { search.text = ""; selected = 0; expanded = ({}); search.input.forceActiveFocus(); }
     }
 
-    // Groups, in order, by freedesktop main/additional categories. An app goes
-    // in the first group that matches; "Other" catches the rest.
+    // An app goes in the first group whose categories it has; "Other" takes the rest.
     readonly property var groups: [
-        { name: "All",         icon: "", cats: [] },
-        { name: "Internet",    icon: "", cats: ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging", "P2P", "FileTransfer"] },
-        { name: "Development", icon: "", cats: ["Development", "IDE", "Building", "Debugger", "RevisionControl"] },
-        { name: "Games",       icon: "", cats: ["Game"] },
-        { name: "Media",       icon: "", cats: ["AudioVideo", "Audio", "Video", "Player", "Music", "Recorder"] },
-        { name: "Graphics",    icon: "", cats: ["Graphics", "Photography", "2DGraphics", "3DGraphics", "RasterGraphics", "VectorGraphics"] },
-        { name: "Office",      icon: "", cats: ["Office", "WordProcessor", "Spreadsheet", "Presentation", "Calendar", "Finance", "Education", "Science"] },
-        { name: "System",      icon: "", cats: ["System", "Settings", "Monitor", "PackageManager", "HardwareSettings", "Security", "DesktopSettings"] },
-        { name: "Utilities",   icon: "", cats: ["Utility", "TerminalEmulator", "FileManager", "TextEditor", "Archiving", "Accessibility", "Core"] },
-        { name: "Other",       icon: "", cats: null }
+        { name: "Internet",    cats: ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging", "P2P", "FileTransfer"] },
+        { name: "Development", cats: ["Development", "IDE", "Building", "Debugger", "RevisionControl"] },
+        { name: "Games",       cats: ["Game"] },
+        { name: "Media",       cats: ["AudioVideo", "Audio", "Video", "Player", "Music", "Recorder"] },
+        { name: "Graphics",    cats: ["Graphics", "Photography", "2DGraphics", "3DGraphics", "RasterGraphics", "VectorGraphics"] },
+        { name: "Office",      cats: ["Office", "WordProcessor", "Spreadsheet", "Presentation", "Calendar", "Finance", "Education", "Science"] },
+        { name: "System",      cats: ["System", "Settings", "Monitor", "PackageManager", "HardwareSettings", "Security", "DesktopSettings"] },
+        { name: "Utilities",   cats: ["Utility", "TerminalEmulator", "FileManager", "TextEditor", "Archiving", "Accessibility", "Core"] },
+        { name: "Other",       cats: [] }
     ]
 
     function groupOf(app) {
         const cats = app.categories ?? [];
-        for (let i = 1; i < groups.length - 1; i++)
+        for (let i = 0; i < groups.length - 1; i++)
             if (groups[i].cats.some(c => cats.includes(c))) return i;
         return groups.length - 1;
     }
 
-    readonly property var apps: DesktopEntries.applications.values
-        .filter(a => !a.noDisplay)
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name))
-
-    // Count per group, for the sidebar (and to hide empty ones).
-    readonly property var counts: {
-        const c = groups.map(() => 0);
-        c[0] = apps.length;
-        for (const a of apps) c[groupOf(a)]++;
-        return c;
-    }
-    readonly property var shownGroups: groups.map((g, i) => i).filter(i => counts[i] > 0)
-
     function score(app, q) {
         const name = app.name.toLowerCase();
-        if (q === "") return 1;
         if (name.startsWith(q)) return 100 - name.length / 100;
         if (name.split(/\s+/).some(w => w.startsWith(q))) return 80;
         if (name.includes(q)) return 60;
@@ -84,32 +67,53 @@ PanelWindow {
     }
 
     readonly property string query: search.text.trim().toLowerCase()
-    readonly property int groupIndex: shownGroups[Math.min(category, shownGroups.length - 1)] ?? 0
 
-    readonly property var results: {
-        let list = apps;
-        if (groupIndex !== 0) list = list.filter(a => groupOf(a) === groupIndex);
-        if (query === "") return list;
-        return list.map(a => ({ app: a, s: score(a, query) }))
-            .filter(r => r.s > 0)
-            .sort((a, b) => b.s - a.s || a.app.name.localeCompare(b.app.name))
-            .map(r => r.app);
+    // Flat list of what's shown: category headers and the apps under open ones.
+    readonly property var rows: {
+        const byGroup = groups.map(() => []);
+        for (const a of DesktopEntries.applications.values) {
+            if (a.noDisplay) continue;
+            const s = query === "" ? 1 : score(a, query);
+            if (s > 0) byGroup[groupOf(a)].push({ app: a, s: s });
+        }
+        const out = [];
+        groups.forEach((g, i) => {
+            const list = byGroup[i];
+            if (list.length === 0) return;
+            const isOpen = query !== "" || expanded[g.name] === true;
+            out.push({ header: true, name: g.name, count: list.length, open: isOpen });
+            if (!isOpen) return;
+            list.sort((a, b) => query === "" ? a.app.name.localeCompare(b.app.name) : b.s - a.s)
+                .forEach(r => out.push({ header: false, app: r.app, group: g.name }));
+        });
+        return out;
     }
 
-    function setCategory(i) {
-        category = (i + shownGroups.length) % shownGroups.length;
-        selected = 0;
+    // While searching, start on the best match rather than the first header.
+    onQueryChanged: selected = query === "" ? 0 : Math.max(0, rows.findIndex(r => !r.header))
+
+    function setOpen(name, value) {
+        const e = Object.assign({}, expanded);
+        e[name] = value;
+        expanded = e;
     }
     function moveSel(step) {
-        if (results.length === 0) return;
-        selected = Math.max(0, Math.min(results.length - 1, selected + step));
+        if (rows.length === 0) return;
+        selected = Math.max(0, Math.min(rows.length - 1, selected + step));
         list.positionViewAtIndex(selected, ListView.Contain);
     }
-
-    function launch(app) {
-        if (!app) return;
-        app.execute();
-        open = false;
+    function activate(i) {
+        const r = rows[i];
+        if (!r) return;
+        if (r.header) { if (query === "") setOpen(r.name, !r.open); }
+        else { r.app.execute(); open = false; }
+    }
+    function openCurrent(value) {
+        const r = rows[selected];
+        if (!r || query !== "") return;
+        const name = r.header ? r.name : r.group;
+        setOpen(name, value);
+        if (!value) selected = rows.findIndex(x => x.header && x.name === name);
     }
 
     IpcHandler {
@@ -120,176 +124,106 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: root.open = false }
 
     Panel {
-        id: panel
         x: (root.width - implicitWidth) / 2
         y: root.height * 0.18
-        title: "launcher"
-        badge: root.results.length + " / " + root.apps.length + " apps"
-        padding: 10
 
-        MouseArea { width: 760; height: 470 }   // keep clicks inside
+        MouseArea { width: 420; height: 460 }   // keep clicks inside
 
-        RowLayout {
-            width: 760
-            height: 470
-            spacing: 10
+        ColumnLayout {
+            width: 420
+            height: 460
+            spacing: 6
 
-            // Categories.
-            ColumnLayout {
-                Layout.preferredWidth: 180
-                Layout.fillHeight: true
-                spacing: 2
-                Heading { text: "category" }
-                Repeater {
-                    model: root.shownGroups
-                    delegate: Rectangle {
-                        id: cat
-                        required property int modelData
-                        required property int index
-                        readonly property bool current: index === root.category
-                        Layout.fillWidth: true
-                        implicitHeight: 28
-                        color: current ? Theme.accent : catMa.containsMouse ? Theme.alpha(Theme.foreground, 0.12) : "transparent"
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            spacing: 8
-                            Icon { text: root.groups[cat.modelData].icon; size: 15; color: cat.current ? Theme.background : Theme.accent }
-                            Label {
-                                text: root.groups[cat.modelData].name
-                                color: cat.current ? Theme.background : Theme.foreground
-                                font.bold: cat.current
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                text: root.counts[cat.modelData]
-                                color: cat.current ? Theme.background : Theme.muted
-                                font.pixelSize: Theme.fontSize - 3
-                            }
-                        }
-                        MouseArea { id: catMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.setCategory(cat.index) }
+            TextField {
+                id: search
+                navigable: false
+                placeholder: "search"
+                input.Keys.onPressed: e => {
+                    switch (e.key) {
+                    case Qt.Key_Escape:
+                        if (search.text !== "") search.text = ""; else root.open = false;
+                        break;
+                    case Qt.Key_Down: case Qt.Key_Tab: root.moveSel(1); break;
+                    case Qt.Key_Up: case Qt.Key_Backtab: root.moveSel(-1); break;
+                    case Qt.Key_PageDown: root.moveSel(8); break;
+                    case Qt.Key_PageUp: root.moveSel(-8); break;
+                    case Qt.Key_Right:
+                        if (search.text !== "") return;
+                        root.openCurrent(true); break;
+                    case Qt.Key_Left:
+                        if (search.text !== "") return;
+                        root.openCurrent(false); break;
+                    case Qt.Key_Return: case Qt.Key_Enter: root.activate(root.selected); break;
+                    default: return;
                     }
-                }
-                Item { Layout.fillHeight: true }
-                Label {
-                    text: "←→ category  ↑↓ app\n⏎ launch  esc close"
-                    color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 4
+                    e.accepted = true;
                 }
             }
 
-            Rectangle { Layout.fillHeight: true; width: 1; color: Theme.alpha(Theme.accent, 0.4) }
-
-            // Search and apps.
-            ColumnLayout {
+            ListView {
+                id: list
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 8
+                clip: true
+                model: root.rows
+                boundsBehavior: Flickable.StopAtBounds
+                delegate: Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: index === root.selected
+                    width: list.width
+                    height: modelData.header ? 26 : 32
+                    color: current ? Theme.alpha(Theme.foreground, 0.9) : "transparent"
 
-                TextField {
-                    id: search
-                    navigable: false
-                    placeholder: "search " + root.groups[root.groupIndex].name.toLowerCase() + "…"
-                    input.onTextChanged: root.selected = 0
-                    input.Keys.onPressed: e => {
-                        switch (e.key) {
-                        case Qt.Key_Escape:
-                            if (search.text !== "") search.text = ""; else root.open = false;
-                            break;
-                        case Qt.Key_Down: root.moveSel(1); break;
-                        case Qt.Key_Up: root.moveSel(-1); break;
-                        case Qt.Key_PageDown: root.moveSel(8); break;
-                        case Qt.Key_PageUp: root.moveSel(-8); break;
-                        case Qt.Key_Tab: root.setCategory(root.category + 1); break;
-                        case Qt.Key_Backtab: root.setCategory(root.category - 1); break;
-                        case Qt.Key_Left:
-                            if (search.text !== "") return;
-                            root.setCategory(root.category - 1); break;
-                        case Qt.Key_Right:
-                            if (search.text !== "") return;
-                            root.setCategory(root.category + 1); break;
-                        case Qt.Key_Return: case Qt.Key_Enter:
-                            root.launch(root.results[root.selected]); break;
-                        default: return;
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: row.modelData.header ? 6 : 22
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        // Category header.
+                        Label {
+                            visible: row.modelData.header
+                            text: (row.modelData.open ? "▾ " : "▸ ") + (row.modelData.name ?? "")
+                            color: row.current ? Theme.background : Theme.accent
+                            font.pixelSize: Theme.fontSize - 2
+                            Layout.fillWidth: true
                         }
-                        e.accepted = true;
-                    }
-                }
-
-                ListView {
-                    id: list
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    model: root.results
-                    currentIndex: root.selected
-                    boundsBehavior: Flickable.StopAtBounds
-                    delegate: Rectangle {
-                        id: row
-                        required property var modelData
-                        required property int index
-                        readonly property bool current: index === root.selected
-                        width: list.width
-                        height: 44
-                        color: current ? Theme.foreground : "transparent"
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 10
-                            spacing: 10
-                            Text {
-                                text: row.current ? "▶" : " "
-                                color: Theme.background
-                                font.family: Theme.font
-                                font.pixelSize: 10
-                            }
-                            IconImage {
-                                implicitSize: 28
-                                source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
-                            }
-                            ColumnLayout {
-                                spacing: 0
-                                Layout.fillWidth: true
-                                Label {
-                                    text: row.modelData.name
-                                    color: row.current ? Theme.background : Theme.foreground
-                                    font.bold: row.current
-                                    Layout.fillWidth: true
-                                }
-                                Label {
-                                    visible: text !== ""
-                                    text: row.modelData.genericName || row.modelData.comment
-                                    color: row.current ? Theme.background : Theme.muted
-                                    font.pixelSize: Theme.fontSize - 3
-                                    Layout.fillWidth: true
-                                }
-                            }
-                            Label {
-                                // Category tag, useful while searching across all.
-                                visible: root.groupIndex === 0
-                                text: "[" + root.groups[root.groupOf(row.modelData)].name.toUpperCase() + "]"
-                                color: row.current ? Theme.background : Theme.alpha(Theme.accent, 0.8)
-                                font.pixelSize: Theme.fontSize - 4
-                                font.letterSpacing: 1
-                            }
+                        Label {
+                            visible: row.modelData.header
+                            text: row.modelData.count ?? ""
+                            color: row.current ? Theme.background : Theme.muted
+                            font.pixelSize: Theme.fontSize - 4
                         }
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onEntered: root.selected = row.index
-                            onClicked: root.launch(row.modelData)
+
+                        // App.
+                        IconImage {
+                            visible: !row.modelData.header
+                            implicitSize: 20
+                            source: row.modelData.header ? "" : Quickshell.iconPath(row.modelData.app.icon, "application-x-executable")
+                        }
+                        Label {
+                            visible: !row.modelData.header
+                            text: row.modelData.header ? "" : row.modelData.app.name
+                            color: row.current ? Theme.background : Theme.foreground
+                            Layout.fillWidth: true
                         }
                     }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered: root.selected = row.index
+                        onClicked: root.activate(row.index)
+                    }
                 }
+            }
 
-                Label {
-                    visible: root.results.length === 0
-                    text: "> NO MATCH"
-                    color: Theme.muted
-                    Layout.alignment: Qt.AlignHCenter
-                }
+            Label {
+                visible: root.rows.length === 0
+                text: "no match"
+                color: Theme.muted
+                Layout.alignment: Qt.AlignHCenter
             }
         }
     }

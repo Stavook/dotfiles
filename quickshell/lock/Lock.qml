@@ -97,36 +97,28 @@ Scope {
                     text: Qt.formatDateTime(clock.date, "HH:mm")
                     font.pixelSize: 120
                     font.bold: true
-                    font.letterSpacing: 6
-                    color: Theme.accent
+                    color: Theme.foreground
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatDateTime(clock.date, "dddd dd.MM.yyyy").toUpperCase()
-                    font.pixelSize: 20
-                    font.letterSpacing: 4
+                    text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
+                    font.pixelSize: 18
                     color: Theme.dimFg
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 40
-                    text: "▚ SESSION LOCKED // " + Quickshell.env("USER").toUpperCase()
+                    text: Quickshell.env("USER")
                     font.pixelSize: 16
-                    font.bold: true
-                    font.letterSpacing: 3
-                    color: Theme.background
-                    padding: 6
-                    leftPadding: 12
-                    rightPadding: 12
-                    Rectangle { anchors.fill: parent; z: -1; color: root.error ? Theme.red : Theme.accent }
+                    color: Theme.dimFg
                 }
 
                 Rectangle {
                     id: field
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 8
-                    implicitWidth: 340
-                    implicitHeight: 48
+                    implicitWidth: 280
+                    implicitHeight: 40
                     color: Theme.alpha(Theme.background, 0.9)
                     border.width: Theme.border
                     border.color: root.error ? Theme.red : root.busy ? Theme.orange : Theme.accent
@@ -169,7 +161,7 @@ Scope {
                             verticalAlignment: Text.AlignVCenter
                             horizontalAlignment: Text.AlignHCenter
                             visible: pass.text === ""
-                            text: root.busy ? "> CHECKING…" : "> PASSWORD_"
+                            text: root.busy ? "checking…" : "password"
                             color: Theme.muted
                             font: pass.font
                         }

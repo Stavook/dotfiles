@@ -15,8 +15,8 @@ PanelWindow {
     id: popup
     required property Item anchorItem
     property string name: ""
-    property string title: ""
-    property string badge: ""
+    // Centre of the anchor item, in screen x, taken when the menu opens.
+    property real anchorX: 0
     property bool open: false
     property var keyHandler: null
     property int cursor: 0
@@ -48,11 +48,10 @@ PanelWindow {
         }
     }
 
-    // Under the anchor item, kept on screen.
+    // Remember where the anchor is; the panel's x is a binding (below), so it
+    // stays centred under it once its contents have been measured.
     function place() {
-        const p = anchorItem.mapToItem(null, 0, 0);
-        const w = panel.implicitWidth;
-        panel.x = Math.max(8, Math.min(p.x + anchorItem.width / 2 - w / 2, width - w - 8));
+        anchorX = anchorItem.mapToItem(null, anchorItem.width / 2, 0).x;
     }
 
     // Navigable rows in visual order.
@@ -133,9 +132,8 @@ PanelWindow {
 
         Panel {
             id: panel
-            y: 6
-            title: popup.title
-            badge: popup.badge
+            y: 4
+            x: Math.max(6, Math.min(popup.anchorX - implicitWidth / 2, popup.width - implicitWidth - 6))
         }
     }
 }

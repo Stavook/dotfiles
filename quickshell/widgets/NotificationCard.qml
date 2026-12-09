@@ -18,13 +18,13 @@ Rectangle {
 
     implicitWidth: 380
     implicitHeight: row.implicitHeight + 20
-    color: kbFocus ? Theme.alpha(Theme.accent, 0.18) : live ? "transparent" : Theme.alpha(Theme.darkerBg, 0.5)
-    border.width: live ? 0 : 1
-    border.color: kbFocus ? Theme.accent : Theme.alpha(Theme.foreground, 0.15)
+    color: live ? "transparent" : Theme.alpha(Theme.foreground, 0.04)
+    border.width: kbFocus ? 1 : 0
+    border.color: Theme.accent
 
     // Urgency stripe on the left.
     Rectangle {
-        width: 4
+        width: 2
         height: parent.height
         color: card.entry.urgency === 2 ? Theme.red : card.entry.urgency === 0 ? Theme.muted : Theme.accent
     }
@@ -58,9 +58,8 @@ Rectangle {
             RowLayout {
                 Layout.fillWidth: true
                 Label {
-                    text: (card.entry.summary || card.entry.app).toUpperCase()
+                    text: card.entry.summary || card.entry.app
                     font.bold: true
-                    font.letterSpacing: 1
                     Layout.fillWidth: true
                 }
                 Label {
