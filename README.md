@@ -15,14 +15,31 @@
   notifications, terminal, window borders, lock screen, editor, file manager,
   GTK and Qt apps, browser, Discord, wallpaper and login screen all follow.
   Nothing hardcodes a color.
-- **A Quickshell desktop shell.** One QML config (`quickshell/`) draws the
-  bar, notifications, app launcher, lock screen and polkit prompts, with
-  animations throughout and Lucide icons.
-- **Bar with a utilities drawer.** Floating rounded groups; always-visible
-  status (battery, audio, mic, power) on the right; click the chevron to slide
-  out tray, keyboard layout, network, brightness, notifications and weather.
-  Each item opens a dropdown: calendar, Spotify card with cover and controls,
-  Wi-Fi list, audio outputs with a volume slider, TLP profiles, power menu.
+- **A Quickshell desktop shell, blocky retro style.** One QML config
+  (`quickshell/`) draws the bar, menus, notifications, launcher, lock screen,
+  screensaver and polkit prompts. Every window is a square panel with an
+  accent title strip, a solid border and a hard shadow; selections invert.
+  Lucide icons.
+- **Everything works from the keyboard.** Menus take the keyboard when they
+  open: arrows (or hjkl) move, Enter activates, Left/Right adjust sliders,
+  Delete removes, Esc closes. Each one has a bind (see below), and the power
+  menu has single-letter shortcuts.
+- **Bar with a utilities drawer.** Workspaces and window title on the left,
+  clock in the middle; on the right Spotify, a drawer (tray, keyboard layout,
+  network, brightness, notifications, share, weather) and the status group
+  (keep-awake, battery, audio, mic, power).
+- **Power menu.** Lock, log out, suspend, reboot, shut down, keep-awake and the
+  screensaver; on the laptop also battery state and TLP profiles
+  (performance / balanced / power saver with the GPU to match).
+- **The screen never turns off.** After 5 idle minutes a screensaver (digital
+  rain behind a drifting clock) starts, after 10 the session locks. The coffee
+  cup on the bar (or SUPER+SHIFT+A) keeps the machine fully awake.
+- **Launcher with categories.** Apps grouped by their desktop categories
+  (Internet, Development, Games, Media, …); type to search all of them.
+- **Share files between devices.** `~/Share` is a Syncthing folder: pair a
+  device, switch it on, then drop files on the share menu or pick them.
+- **Keybind sheet.** SUPER+F1 lists every bind, read live from Hyprland and
+  grouped by the descriptions in `hyprland.lua`.
 - **Notification center.** Starts in do-not-disturb, collects everything, and
   keeps the history across reboots. Right-click the bell toggles
   do-not-disturb.
@@ -37,7 +54,7 @@
 |---|---|
 | `aether/` | Templates and hooks that let Aether color Quickshell, kitty, Hyprland borders, Herdr, Dolphin, GTK apps (including file pickers), Zen and Vesktop |
 | `hypr/` | Hyprland (`hyprland.lua`, `hypridle.conf`) |
-| `quickshell/` | The shell: `bar/`, `notifications/`, `launcher/`, `lock/`, `polkit/`, shared `widgets/` and `services/` |
+| `quickshell/` | The shell: `bar/`, `notifications/`, `launcher/`, `lock/`, `polkit/`, `screensaver/`, `keybinds/`, shared `widgets/` and `services/`, helper `scripts/` |
 | `kitty/` | Terminal |
 | `zsh/` | `.zshrc`, `.p10k.zsh` |
 | `fastfetch/` | System info config and ASCII logo |
@@ -48,6 +65,33 @@
 | `sddm/` | Login screen theme |
 | `tlp/` | TLP power settings for the laptop |
 | `system/` | Boot, swap, OOM, snapshot and service settings, applied with `system/apply.sh` (per-host values in `system/hosts/`) |
+
+## Keybinds
+
+SUPER+F1 shows all of them. The shell ones:
+
+| Keys | Opens |
+|---|---|
+| SUPER+SPACE or SUPER+R | Launcher |
+| SUPER+X | Power menu |
+| SUPER+N | Notifications |
+| SUPER+M | Sound |
+| SUPER+W | Network |
+| SUPER+T | Calendar |
+| SUPER+D | Share files |
+| SUPER+L | Lock |
+| SUPER+SHIFT+A | Keep awake on / off |
+| SUPER+SHIFT+Z | Screensaver |
+
+Any menu also opens with `qs ipc call menu toggle <name>` (power, audio,
+network, notifications, calendar, weather, media, share).
+
+## Sharing files
+
+The share menu (SUPER+D) works on Syncthing. On each machine: open the menu,
+use "Copy this device's ID", and on the other machine "Pair a device…" and
+paste it (both sides pair each other). Then switch the device on in the list;
+files in `~/Share` sync to every device switched on.
 
 ## How theming works
 
