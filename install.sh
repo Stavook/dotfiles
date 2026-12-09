@@ -43,7 +43,7 @@ PACMAN_PACKAGES=(
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
-  upower syncthing git base-devel
+  upower syncthing zenity git base-devel
 )
 AUR_PACKAGES=(zen-browser-bin zsh-theme-powerlevel10k-git aether yaru-icon-theme)
 

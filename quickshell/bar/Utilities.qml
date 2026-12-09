@@ -43,6 +43,7 @@ Island {
                 onScrolled: s => Brightness.change(-s)
             }
             NotificationButton {}
+            ShareButton {}
             WeatherButton {}
         }
     }
