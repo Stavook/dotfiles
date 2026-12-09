@@ -26,24 +26,6 @@ PopupWindow {
 
     function toggle() { open = !open }
 
-    // Hover mode, like the old waybar tooltips: set to a BarButton and the card
-    // opens while the mouse is on it or on the card itself.
-    property var hoverSource: null
-    readonly property bool hovered: cardHover.hovered
-    Timer {
-        id: hoverClose
-        interval: 250
-        onTriggered: if (!popup.hoverSource?.hovered && !popup.hovered) popup.open = false
-    }
-    Connections {
-        target: popup.hoverSource
-        enabled: popup.hoverSource !== null
-        function onHoveredChanged() {
-            if (popup.hoverSource.hovered) popup.open = true;
-            else hoverClose.restart();
-        }
-    }
-    onHoveredChanged: if (hoverSource && !hovered) hoverClose.restart()
 
     HyprlandFocusGrab {
         windows: [popup]
@@ -63,8 +45,6 @@ PopupWindow {
         opacity: popup.visible ? 1 : 0
         transform: Translate { y: popup.visible ? 0 : -8; Behavior on y { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } } }
         Behavior on opacity { NumberAnimation { duration: Theme.anim } }
-
-        HoverHandler { id: cardHover }
 
         Item {
             id: body
