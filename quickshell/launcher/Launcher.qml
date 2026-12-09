@@ -8,8 +8,8 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// App launcher (SUPER+SPACE, `qs ipc call launcher toggle`). One column:
-// search on top, then the apps under collapsible categories (from their
+// App launcher (SUPER+SPACE, `qs ipc call launcher toggle`), console style:
+// a `>` prompt on top, then the apps under collapsible categories (from their
 // desktop files). Typing shows every match, categories opened.
 //   Up/Down     move                 Enter     launch / open-close category
 //   Right/Left  open / close         Escape    clear search, then close
@@ -18,6 +18,7 @@ PanelWindow {
     property bool open: false
     property int selected: 0
     property var expanded: ({})
+    readonly property int big: Theme.fontSize + 2   // launcher text, a size up from menus
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     visible: open
@@ -31,20 +32,20 @@ PanelWindow {
 
     function toggle() {
         open = !open;
-        if (open) { search.text = ""; selected = 0; expanded = ({}); search.input.forceActiveFocus(); }
+        if (open) { search.text = ""; selected = 0; expanded = ({}); search.forceActiveFocus(); }
     }
 
     // An app goes in the first group whose categories it has; "Other" takes the rest.
     readonly property var groups: [
-        { name: "Internet",    cats: ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging", "P2P", "FileTransfer"] },
-        { name: "Development", cats: ["Development", "IDE", "Building", "Debugger", "RevisionControl"] },
-        { name: "Games",       cats: ["Game"] },
-        { name: "Media",       cats: ["AudioVideo", "Audio", "Video", "Player", "Music", "Recorder"] },
-        { name: "Graphics",    cats: ["Graphics", "Photography", "2DGraphics", "3DGraphics", "RasterGraphics", "VectorGraphics"] },
-        { name: "Office",      cats: ["Office", "WordProcessor", "Spreadsheet", "Presentation", "Calendar", "Finance", "Education", "Science"] },
-        { name: "System",      cats: ["System", "Settings", "Monitor", "PackageManager", "HardwareSettings", "Security", "DesktopSettings"] },
-        { name: "Utilities",   cats: ["Utility", "TerminalEmulator", "FileManager", "TextEditor", "Archiving", "Accessibility", "Core"] },
-        { name: "Other",       cats: [] }
+        { name: "Internet", icon: "\ue0e8",    cats: ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging", "P2P", "FileTransfer"] },
+        { name: "Development", icon: "\ue093", cats: ["Development", "IDE", "Building", "Debugger", "RevisionControl"] },
+        { name: "Games", icon: "\ue0df",       cats: ["Game"] },
+        { name: "Media", icon: "\ue29b",       cats: ["AudioVideo", "Audio", "Video", "Player", "Music", "Recorder"] },
+        { name: "Graphics", icon: "\ue1dd",    cats: ["Graphics", "Photography", "2DGraphics", "3DGraphics", "RasterGraphics", "VectorGraphics"] },
+        { name: "Office", icon: "\ue062",      cats: ["Office", "WordProcessor", "Spreadsheet", "Presentation", "Calendar", "Finance", "Education", "Science"] },
+        { name: "System", icon: "\ue154",      cats: ["System", "Settings", "Monitor", "PackageManager", "HardwareSettings", "Security", "DesktopSettings"] },
+        { name: "Utilities", icon: "\ue1b1",   cats: ["Utility", "TerminalEmulator", "FileManager", "TextEditor", "Archiving", "Accessibility", "Core"] },
+        { name: "Other", icon: "\ue061",       cats: [] }
     ]
 
     function groupOf(app) {
@@ -82,7 +83,7 @@ PanelWindow {
             const list = byGroup[i];
             if (list.length === 0) return;
             const isOpen = query !== "" || expanded[g.name] === true;
-            out.push({ header: true, name: g.name, count: list.length, open: isOpen });
+            out.push({ header: true, name: g.name, icon: g.icon, count: list.length, open: isOpen });
             if (!isOpen) return;
             list.sort((a, b) => query === "" ? a.app.name.localeCompare(b.app.name) : b.s - a.s)
                 .forEach(r => out.push({ header: false, app: r.app, group: g.name }));
@@ -128,38 +129,65 @@ PanelWindow {
         x: (root.width - implicitWidth) / 2
         y: root.height * 0.18
 
-        MouseArea { width: 420; height: 460 }   // keep clicks inside
+        MouseArea { width: 520; height: 580 }   // keep clicks inside
 
         ColumnLayout {
-            width: 420
-            height: 460
-            spacing: 6
+            width: 520
+            height: 580
+            spacing: 8
 
-            TextField {
-                id: search
-                navigable: false
-                placeholder: "search"
-                input.Keys.onPressed: e => {
-                    switch (e.key) {
-                    case Qt.Key_Escape:
-                        if (search.text !== "") search.text = ""; else root.open = false;
-                        break;
-                    case Qt.Key_Down: case Qt.Key_Tab: root.moveSel(1); break;
-                    case Qt.Key_Up: case Qt.Key_Backtab: root.moveSel(-1); break;
-                    case Qt.Key_PageDown: root.moveSel(8); break;
-                    case Qt.Key_PageUp: root.moveSel(-8); break;
-                    case Qt.Key_Right:
-                        if (search.text !== "") return;
-                        root.openCurrent(true); break;
-                    case Qt.Key_Left:
-                        if (search.text !== "") return;
-                        root.openCurrent(false); break;
-                    case Qt.Key_Return: case Qt.Key_Enter: root.activate(root.selected); break;
-                    default: return;
+            // Prompt: `> query` with a block cursor, no box.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
+                spacing: 10
+                Label {
+                    text: ">"
+                    color: Theme.accent
+                    font.pixelSize: root.big + 2
+                    font.bold: true
+                }
+                TextInput {
+                    id: search
+                    Layout.fillWidth: true
+                    color: Theme.foreground
+                    selectionColor: Theme.accent
+                    font.family: Theme.font
+                    font.pixelSize: root.big + 2
+                    clip: true
+                    cursorDelegate: Rectangle {
+                        width: 12
+                        color: Theme.accent
+                        visible: search.activeFocus
+                        SequentialAnimation on opacity {
+                            loops: Animation.Infinite; running: search.activeFocus
+                            NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: 500 }
+                            NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: 500 }
+                        }
                     }
-                    e.accepted = true;
+                    Keys.onPressed: e => {
+                        switch (e.key) {
+                        case Qt.Key_Escape:
+                            if (search.text !== "") search.text = ""; else root.open = false;
+                            break;
+                        case Qt.Key_Down: case Qt.Key_Tab: root.moveSel(1); break;
+                        case Qt.Key_Up: case Qt.Key_Backtab: root.moveSel(-1); break;
+                        case Qt.Key_PageDown: root.moveSel(8); break;
+                        case Qt.Key_PageUp: root.moveSel(-8); break;
+                        case Qt.Key_Right:
+                            if (search.text !== "") return;
+                            root.openCurrent(true); break;
+                        case Qt.Key_Left:
+                            if (search.text !== "") return;
+                            root.openCurrent(false); break;
+                        case Qt.Key_Return: case Qt.Key_Enter: root.activate(root.selected); break;
+                        default: return;
+                        }
+                        e.accepted = true;
+                    }
                 }
             }
+            Separator {}
 
             ListView {
                 id: list
@@ -174,40 +202,48 @@ PanelWindow {
                     required property int index
                     readonly property bool current: index === root.selected
                     width: list.width
-                    height: modelData.header ? 26 : 32
+                    height: modelData.header ? 34 : 38
                     color: current ? Theme.alpha(Theme.foreground, 0.9) : "transparent"
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: row.modelData.header ? 6 : 22
+                        anchors.leftMargin: row.modelData.header ? 6 : 34
                         anchors.rightMargin: 8
                         spacing: 8
 
-                        // Category header.
+                        // Category header: icon, name, count.
+                        Icon {
+                            visible: row.modelData.header
+                            text: row.modelData.icon ?? ""
+                            size: root.big
+                            color: row.current ? Theme.background : Theme.accent
+                            Layout.preferredWidth: 22
+                        }
                         Label {
                             visible: row.modelData.header
-                            text: (row.modelData.open ? "▾ " : "▸ ") + (row.modelData.name ?? "")
+                            text: row.modelData.name ?? ""
                             color: row.current ? Theme.background : Theme.accent
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: root.big
                             Layout.fillWidth: true
                         }
                         Label {
                             visible: row.modelData.header
                             text: row.modelData.count ?? ""
                             color: row.current ? Theme.background : Theme.muted
-                            font.pixelSize: Theme.fontSize - 4
+                            font.pixelSize: root.big - 4
                         }
 
                         // App.
                         IconImage {
                             visible: !row.modelData.header
-                            implicitSize: 20
+                            implicitSize: 24
                             source: row.modelData.header ? "" : Quickshell.iconPath(row.modelData.app.icon, "application-x-executable")
                         }
                         Label {
                             visible: !row.modelData.header
                             text: row.modelData.header ? "" : row.modelData.app.name
                             color: row.current ? Theme.background : Theme.foreground
+                            font.pixelSize: root.big
                             Layout.fillWidth: true
                         }
                     }

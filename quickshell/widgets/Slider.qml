@@ -13,7 +13,7 @@ Item {
     signal moved(real value)
 
     Layout.fillWidth: true
-    implicitHeight: 18
+    implicitHeight: 20
 
     function set(v) { root.moved(Math.max(0, Math.min(1, v))) }
     function adjust(step) { set(value + step * 0.05) }

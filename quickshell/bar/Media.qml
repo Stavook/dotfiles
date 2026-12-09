@@ -54,7 +54,7 @@ Island {
             }
             ColumnLayout {
                 spacing: 4
-                Layout.preferredWidth: 240
+                Layout.preferredWidth: 280
                 Label { text: root.player?.trackTitle ?? ""; font.bold: true; Layout.fillWidth: true }
                 Label { text: root.player?.trackArtist ?? ""; color: Theme.dimFg; Layout.fillWidth: true }
                 Label { text: root.player?.trackAlbum ?? ""; color: Theme.muted; font.pixelSize: Theme.fontSize - 2; Layout.fillWidth: true }

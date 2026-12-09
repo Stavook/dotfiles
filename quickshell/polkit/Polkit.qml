@@ -39,7 +39,7 @@ Scope {
 
             ColumnLayout {
                 id: col
-                width: 380
+                width: 450
                 spacing: 10
 
                 RowLayout {

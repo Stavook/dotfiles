@@ -14,7 +14,7 @@ Item {
     property bool active: false
     property bool inMenu: false
     property int hpad: inMenu ? 8 : 6
-    property real iconSize: inMenu ? 17 : Theme.barFontSize
+    property real iconSize: Theme.barFontSize
     readonly property bool hovered: mouse.containsMouse
     // Keyboard navigation inside a Dropdown.
     property bool navigable: inMenu

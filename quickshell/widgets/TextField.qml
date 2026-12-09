@@ -14,7 +14,7 @@ Rectangle {
     property bool kbFocus: false
 
     Layout.fillWidth: true
-    implicitHeight: 38
+    implicitHeight: 42
     color: Theme.alpha(Theme.darkerBg, 0.6)
     border.width: Theme.border
     border.color: input.activeFocus ? Theme.accent : Theme.alpha(Theme.foreground, 0.25)
@@ -29,7 +29,7 @@ Rectangle {
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.foreground
         selectionColor: Theme.accent
-        cursorDelegate: Rectangle { width: 9; color: Theme.accent; visible: input.activeFocus
+        cursorDelegate: Rectangle { width: 11; color: Theme.accent; visible: input.activeFocus
             SequentialAnimation on opacity { loops: Animation.Infinite; running: input.activeFocus
                 NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: 500 }
                 NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: 500 } } }

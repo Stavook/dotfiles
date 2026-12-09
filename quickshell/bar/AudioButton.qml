@@ -35,7 +35,7 @@ BarButton {
         anchorItem: root
         name: "audio"
         ColumnLayout {
-            width: 280
+            width: 340
             spacing: 2
             RowLayout {
                 Layout.fillWidth: true
@@ -50,7 +50,7 @@ BarButton {
                     value: root.volume
                     onMoved: v => { if (root.sink) root.sink.audio.volume = v }
                 }
-                Label { text: Math.round(root.volume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 44 }
+                Label { text: Math.round(root.volume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 54 }
                 BarButton {
                     visible: root.source !== null
                     inMenu: true

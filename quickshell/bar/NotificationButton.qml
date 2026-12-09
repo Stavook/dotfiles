@@ -23,7 +23,7 @@ BarButton {
         onOpenChanged: if (!open) Notifs.markRead()
 
         ColumnLayout {
-            width: 380
+            width: 450
             spacing: 6
 
             RowLayout {

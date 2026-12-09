@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.widgets
 
-// Screensaver: digital rain in the accent color behind a blocky clock, on
+// Screensaver: digital rain in the accent color behind a pixel-art S, on
 // every monitor. hypridle starts it after a few idle minutes; any key or mouse
 // movement ends it (after a short grace so the motion that ended idleness
 // doesn't count). `qs ipc call screensaver start|stop`.
@@ -32,7 +32,48 @@ Scope {
         function stop(): void { root.stop() }
     }
 
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    // The S, 14x14. Body cells get a bevel (lit top-left edges, shaded
+    // bottom-right), a two-cell extrusion down-right and a black outline.
+    readonly property var glyph: [
+        "..##########..",
+        ".############.",
+        "####......####",
+        "####......####",
+        "####..........",
+        "#####.........",
+        ".###########..",
+        "..###########.",
+        ".........#####",
+        "..........####",
+        "####......####",
+        "####......####",
+        ".############.",
+        "..##########.."
+    ]
+    readonly property int depth: 2
+    // [{x, y, kind}] with kind: body, lit, shade, side, outline.
+    readonly property var pixels: {
+        const on = (x, y) => y >= 0 && y < glyph.length && x >= 0 && x < glyph[y].length && glyph[y][x] === "#";
+        const side = (x, y) => { for (let d = 1; d <= depth; d++) if (on(x - d, y - d)) return true; return false; };
+        const out = [];
+        const h = glyph.length, w = glyph[0].length;
+        for (let y = -1; y < h + depth + 1; y++)
+            for (let x = -1; x < w + depth + 1; x++) {
+                let kind = "";
+                if (on(x, y)) {
+                    if (!on(x, y - 1) || !on(x - 1, y)) kind = "lit";
+                    else if (!on(x, y + 1) || !on(x + 1, y)) kind = "shade";
+                    else kind = "body";
+                } else if (side(x, y)) kind = "side";
+                else {
+                    for (let dy = -1; dy <= 1 && !kind; dy++)
+                        for (let dx = -1; dx <= 1 && !kind; dx++)
+                            if (on(x + dx, y + dy) || side(x + dx, y + dy)) kind = "outline";
+                }
+                if (kind) out.push({ x: x + 1, y: y + 1, kind: kind });
+            }
+        return out;
+    }
 
     Variants {
         model: Quickshell.screens
@@ -107,34 +148,54 @@ Scope {
                 }
             }
 
-            // Clock in a blocky panel; it drifts slowly to avoid burn-in.
-            Panel {
-                id: clockPanel
-                padding: 24
+            // The pixel-art S; it drifts slowly to avoid burn-in, and a glint
+            // sweeps across it now and then.
+            Item {
+                id: art
+                readonly property int cell: 20
+                readonly property int span: 14 + root.depth + 2
                 property real fx: 0.5
                 property real fy: 0.45
-                x: fx * (win.width - implicitWidth)
-                y: fy * (win.height - implicitHeight)
+                property int glint: -100          // diagonal (x + y) being lit
+                width: span * cell
+                height: span * cell
+                x: fx * (win.width - width)
+                y: fy * (win.height - height)
                 Behavior on x { NumberAnimation { duration: 4000; easing.type: Easing.InOutSine } }
                 Behavior on y { NumberAnimation { duration: 4000; easing.type: Easing.InOutSine } }
                 Timer {
                     interval: 20000; running: root.active; repeat: true
-                    onTriggered: { clockPanel.fx = 0.15 + Math.random() * 0.7; clockPanel.fy = 0.15 + Math.random() * 0.7; }
+                    onTriggered: { art.fx = 0.15 + Math.random() * 0.7; art.fy = 0.15 + Math.random() * 0.7; }
+                }
+                Timer {
+                    interval: 45; running: root.active; repeat: true
+                    onTriggered: art.glint = art.glint > art.span * 2 + 60 ? -4 : art.glint + 1
                 }
 
-                ColumnLayout {
-                    spacing: 4
-                    Label {
-                        text: Qt.formatDateTime(clock.date, "HH:mm")
-                        font.pixelSize: 110
-                        font.bold: true
-                        color: Theme.accent
-                    }
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
-                        font.pixelSize: 16
-                        color: Theme.dimFg
+                Repeater {
+                    model: root.pixels
+                    Rectangle {
+                        required property var modelData
+                        readonly property var p: modelData
+                        readonly property bool glinting: (p.kind === "body" || p.kind === "lit" || p.kind === "shade")
+                            && Math.abs(p.x + p.y - art.glint) <= 1
+                        // A black cell with the pixel inset by 1px, so the
+                        // letter reads as pixels and the rain never shows through.
+                        x: p.x * art.cell
+                        y: p.y * art.cell
+                        width: art.cell
+                        height: art.cell
+                        color: "black"
+                        Rectangle {
+                            visible: parent.p.kind !== "outline"
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            color: parent.glinting ? Theme.foreground
+                                 : parent.p.kind === "lit" ? Qt.lighter(Theme.accent, 1.35)
+                                 : parent.p.kind === "shade" ? Qt.darker(Theme.accent, 1.45)
+                                 : parent.p.kind === "side" ? Qt.darker(Theme.accent, 2.6)
+                                 : Theme.accent
+                        }
                     }
                 }
             }

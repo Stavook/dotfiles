@@ -26,7 +26,7 @@ BarButton {
         onOpenChanged: if (root.wifi) root.wifi.scannerEnabled = open
 
         ColumnLayout {
-            width: 280
+            width: 340
             spacing: 2
 
             MenuRow {

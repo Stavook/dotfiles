@@ -80,7 +80,7 @@ BarButton {
 
         ColumnLayout {
             id: shareCol
-            width: 280
+            width: 340
             spacing: 0
 
             MenuRow {

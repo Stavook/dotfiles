@@ -32,10 +32,10 @@
   screensaver; on the laptop also battery state and TLP profiles
   (performance / balanced / power saver with the GPU to match).
 - **The screen never turns off.** After 5 idle minutes a screensaver (digital
-  rain behind a drifting clock) starts, after 10 the session locks. Keep awake
+  rain behind a drifting pixel-art S) starts, after 10 the session locks. Keep awake
   in the power menu (or SUPER+SHIFT+A) keeps the machine fully awake.
-- **Launcher with categories.** Apps grouped by their desktop categories
-  (Internet, Development, Games, Media, …); type to search all of them.
+- **Console-style launcher.** A `>` prompt over apps grouped by their desktop
+  categories (Internet, Development, Games, Media, …); type to search all of them.
 - **Share files between devices.** `~/Share` is a Syncthing folder: pair a
   device, switch it on, then drop files on the share menu or pick them.
 - **Keybind sheet.** SUPER+F1 lists every bind, read live from Hyprland and

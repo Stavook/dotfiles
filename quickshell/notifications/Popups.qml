@@ -19,7 +19,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }
     margins { top: Theme.barHeight + 10; right: 10 }
-    implicitWidth: 400
+    implicitWidth: 470
     implicitHeight: column.implicitHeight
     color: "transparent"
 

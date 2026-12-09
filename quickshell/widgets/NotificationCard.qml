@@ -16,7 +16,7 @@ Rectangle {
     function remove() { card.close() }
     function activate() { card.close() }
 
-    implicitWidth: 380
+    implicitWidth: 450
     implicitHeight: row.implicitHeight + 20
     color: live ? "transparent" : Theme.alpha(Theme.foreground, 0.04)
     border.width: kbFocus ? 1 : 0
@@ -46,7 +46,7 @@ Rectangle {
 
         IconImage {
             Layout.alignment: Qt.AlignTop
-            implicitSize: 36
+            implicitSize: 42
             visible: source.toString() !== ""
             source: card.entry.image ? card.entry.image
                   : card.entry.icon ? Quickshell.iconPath(card.entry.icon, true) : ""
@@ -90,7 +90,7 @@ Rectangle {
         Icon {
             Layout.alignment: Qt.AlignTop
             text: ""
-            size: 14
+            size: 17
             color: x.containsMouse ? Theme.foreground : Theme.muted
             MouseArea { id: x; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: card.close() }
         }

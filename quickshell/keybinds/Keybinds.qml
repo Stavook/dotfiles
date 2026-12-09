@@ -104,10 +104,10 @@ PanelWindow {
         y: Math.max(40, root.height * 0.10)
         padding: 12
 
-        MouseArea { width: 900; height: Math.min(root.height * 0.72, 640) }   // keep clicks inside
+        MouseArea { width: 1080; height: Math.min(root.height * 0.72, 640) }   // keep clicks inside
 
         ColumnLayout {
-            width: 900
+            width: 1080
             height: Math.min(root.height * 0.72, 640)
             spacing: 10
 
@@ -167,7 +167,7 @@ PanelWindow {
                                         delegate: Rectangle {
                                             required property string modelData
                                             implicitWidth: keyText.implicitWidth + 10
-                                            implicitHeight: 20
+                                            implicitHeight: 24
                                             color: Theme.alpha(Theme.accent, 0.15)
                                             border.width: 1
                                             border.color: Theme.accent
@@ -177,7 +177,7 @@ PanelWindow {
                                                 text: parent.modelData
                                                 color: Theme.accent
                                                 font.family: Theme.font
-                                                font.pixelSize: 11
+                                                font.pixelSize: 14
                                                 font.bold: true
                                             }
                                         }

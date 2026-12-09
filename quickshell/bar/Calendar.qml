@@ -46,7 +46,7 @@ ColumnLayout {
                 color: Theme.muted
                 font.pixelSize: Theme.fontSize - 3
                 horizontalAlignment: Text.AlignHCenter
-                Layout.preferredWidth: 34
+                Layout.preferredWidth: 40
             }
         }
         Repeater {
@@ -58,8 +58,8 @@ ColumnLayout {
                 readonly property date day: new Date(root.shown.getFullYear(), root.shown.getMonth(), index - lead + 1)
                 readonly property bool inMonth: day.getMonth() === root.shown.getMonth()
                 readonly property bool today: day.toDateString() === root.now.toDateString()
-                Layout.preferredWidth: 34
-                Layout.preferredHeight: 30
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 34
                 color: today ? Theme.accent : "transparent"
                 Label {
                     anchors.centerIn: parent
