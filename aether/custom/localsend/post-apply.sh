@@ -24,7 +24,6 @@ if [ ! -f "$prefs" ]; then
     for _ in $(seq 150); do [ -f "$prefs" ] && break; sleep 0.1; done
     sleep 2
     stop
-    running=true
     [ -f "$prefs" ] || exit 0
 fi
 
@@ -37,7 +36,6 @@ with open(path) as f:
 target = {
     "flutter.ls_theme": "dark",
     "flutter.ls_quick_save": "off",
-    "flutter.ls_minimize_to_tray": True,
     "flutter.ls_https": True,
 }
 if accent:
@@ -56,6 +54,6 @@ if ! want check; then
     want write
 fi
 if $running && ! pgrep -x localsend >/dev/null; then
-    setsid localsend --hidden >/dev/null 2>&1 </dev/null &
+    setsid localsend >/dev/null 2>&1 </dev/null &
 fi
 exit 0

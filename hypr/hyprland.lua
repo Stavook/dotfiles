@@ -33,7 +33,6 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd(isDesktop and "hypridle -c ~/.config/hypr/hypridle-desktop.conf" or "hypridle")
   hl.exec_cmd("qs")
   hl.exec_cmd("corectrl --minimize-systray")
-  hl.exec_cmd("localsend --hidden")
 end)
 
 hl.env("XCURSOR_SIZE", "24")

@@ -91,8 +91,8 @@ network, notifications, calendar, weather, media).
 
 LocalSend does it: install it on the other device (localsend.org has
 Windows, macOS, iOS and Android builds), be on the same network, and pick
-the device in LocalSend. Here it starts hidden in the tray at login so files
-can come in; the share icon in the bar or SUPER+D opens it. `system/apply.sh`
+the device in LocalSend. The share icon in the bar or SUPER+D opens it; it only
+runs (and can receive) while its window is open. `system/apply.sh`
 opens its port (53317) in ufw, only to home-network addresses (`LOCALSEND_NETS` in
 `system/hosts/default.conf`), so it can't be reached on public Wi-Fi. Received
 files land in `~/Downloads`. Aether sets its colors (dark, seeded from the
