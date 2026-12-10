@@ -53,8 +53,9 @@ PanelWindow {
                 Behavior on x { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
 
                 Timer {
-                    running: popup.n.urgency !== NotificationUrgency.Critical && !hover.containsMouse
-                    interval: popup.n.expireTimeout > 0 ? popup.n.expireTimeout : 5000
+                    running: !hover.containsMouse
+                    interval: popup.n.urgency === NotificationUrgency.Critical ? 10000
+                            : popup.n.expireTimeout > 0 ? popup.n.expireTimeout : 5000
                     onTriggered: popup.n.expire()
                 }
 
