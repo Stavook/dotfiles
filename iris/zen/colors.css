@@ -1,0 +1,7 @@
+:root {
+  --iris-bg: {background};
+  --iris-fg: {foreground};
+  --iris-accent: {accent};
+  --iris-dimmed: {muted};
+  --iris-dim-fg: {dark_fg};
+}

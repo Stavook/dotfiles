@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-scheme="$HOME/.local/share/color-schemes/Aether.colors"
+scheme="$HOME/.local/share/color-schemes/Iris.colors"
 globals="$HOME/.config/kdeglobals"
 touch "$globals"
 
@@ -22,5 +22,5 @@ awk "
 
 mv "$tmp" "$globals"
 
-kwriteconfig6 --file kdeglobals --group General --key ColorScheme Aether
-kwriteconfig6 --file dolphinrc --group UiSettings --key ColorScheme Aether
+kwriteconfig6 --file kdeglobals --group General --key ColorScheme Iris
+kwriteconfig6 --file dolphinrc --group UiSettings --key ColorScheme Iris

@@ -42,7 +42,7 @@ PACMAN_PACKAGES=(
   upower git base-devel
   syncthing
 )
-AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git aether yaru-icon-theme)
+AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git yaru-icon-theme)
 
 echo "Bootstrapping dotfiles from $DOTFILES_DIR"
 
@@ -63,6 +63,16 @@ if ! $LINKS_ONLY; then
     aur="yay"
   fi
   "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+
+  if ! command -v iris &>/dev/null; then
+    echo "== iris =="
+    iris_src="${XDG_DATA_HOME:-$HOME/.local/share}/iris/app"
+    if [ -d "$iris_src/.git" ] || git clone --depth 1 https://github.com/Stavook/iris.git "$iris_src"; then
+      "$iris_src/install.sh"
+    else
+      echo "  could not clone iris (private repo: run gh auth login, then re-run)"
+    fi
+  fi
 fi
 
 echo "== app config directories =="
@@ -76,7 +86,7 @@ link "$DOTFILES_DIR/hypr/toggle-hide.sh" "$HOME/.config/hypr/toggle-hide.sh"
 link "$DOTFILES_DIR/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
 link "$DOTFILES_DIR/fonts/lucide.ttf" "$HOME/.local/share/fonts/lucide.ttf"
 
-if [ -f "$HOME/.config/aether/theme/icon-theme-name" ]; then
+if [ -f "$HOME/.config/iris/theme/icon-theme-name" ]; then
   set_icons=false
 else
   set_icons=true
@@ -102,8 +112,8 @@ if command -v kwriteconfig6 &>/dev/null; then
   echo "  set kdeglobals icon theme and fonts"
 fi
 
-echo "== aether (colors for quickshell/kitty/hyprland/herdr/dolphin/zen/vesktop) =="
-link "$DOTFILES_DIR/aether/custom" "$HOME/.config/aether/custom"
+echo "== iris (colors for quickshell/kitty/hyprland/herdr/dolphin/zen/vesktop) =="
+link "$DOTFILES_DIR/iris" "$HOME/.config/iris/templates"
 
 if command -v systemctl &>/dev/null; then
   for unit in waybar.service mako.service hyprpolkitagent.service; do
@@ -111,32 +121,16 @@ if command -v systemctl &>/dev/null; then
   done
 fi
 
-aether_settings="$HOME/.config/aether/settings.json"
-if [ -f "$aether_settings" ]; then
-  python3 - "$aether_settings" <<'PY'
-import json, sys
-p = sys.argv[1]
-d = json.load(open(p))
-apps = d.setdefault("includedApps", {})
-want = {"kitty": True, "vencord": True,
-        "hyprland": False, "hyprlock": False, "mako": False, "waybar": False, "wofi": False}
-if any(apps.get(k) != v for k, v in want.items()):
-    apps.update(want)
-    json.dump(d, open(p, "w"), indent=2)
-    print("  set Aether app toggles")
-PY
+if ! command -v iris &>/dev/null; then
+  echo "  iris not installed -- colors won't be generated until it is"
+elif [ ! -f "$HOME/.config/iris/theme/colors.toml" ]; then
+  echo "  no theme applied yet -- open Iris and apply a wallpaper"
 fi
 
-if ! command -v aether &>/dev/null; then
-  echo "  aether not installed -- colors won't be generated until it is"
-elif [ ! -f "$HOME/.config/aether/theme/colors.toml" ]; then
-  echo "  no Aether theme applied yet -- open Aether and apply one"
-fi
-
-link "$HOME/.config/aether/theme/vencord.theme.css" "$HOME/.config/vesktop/themes/aether.theme.css"
+link "$HOME/.config/iris/theme/vencord.theme.css" "$HOME/.config/vesktop/themes/iris.theme.css"
 
 echo "== localsend =="
-AETHER_HOOK_DEFERRED=1 "$DOTFILES_DIR/aether/custom/localsend/post-apply.sh"
+IRIS_HOOK_DEFERRED=1 "$DOTFILES_DIR/iris/localsend/post-apply.sh"
 
 echo "== zsh =="
 link "$DOTFILES_DIR/zsh/.zshrc"    "$HOME/.zshrc"
@@ -173,7 +167,7 @@ if ! $LINKS_ONLY; then
   echo "== system settings =="
   "$DOTFILES_DIR/system/apply.sh"
 
-  if [ "$(stat -c %U /usr/share/sddm/themes/aether 2>/dev/null)" != "$USER" ]; then
+  if [ "$(stat -c %U /usr/share/sddm/themes/iris 2>/dev/null)" != "$USER" ]; then
     echo "== login screen =="
     "$DOTFILES_DIR/sddm/setup.sh"
   fi

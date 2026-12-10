@@ -5,7 +5,7 @@ local isDesktop = hostname == "st4v-pc"
 
 local monitorMode = isDesktop and "2560x1080@75" or "preferred"
 
-local themeOk, theme = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/aether-colors.lua")
+local themeOk, theme = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/iris-colors.lua")
 local borders, shadowColor = {}, nil
 if themeOk then
     borders = {

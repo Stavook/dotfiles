@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-if [ -z "$AETHER_HOOK_DEFERRED" ]; then
-    AETHER_HOOK_DEFERRED=1 setsid "$0" >/dev/null 2>&1 </dev/null &
+if [ -z "$IRIS_HOOK_DEFERRED" ]; then
+    IRIS_HOOK_DEFERRED=1 setsid "$0" >/dev/null 2>&1 </dev/null &
     exit 0
 fi
-sleep 1
 
 command -v localsend >/dev/null || exit 0
 prefs="$HOME/.local/share/org.localsend.localsend_app/shared_preferences.json"
-accent="$(tr -d '#[:space:]' < "$HOME/.cache/aether-localsend-accent" 2>/dev/null)"
+accent="$(tr -d '#[:space:]' < "$HOME/.cache/iris-localsend-accent" 2>/dev/null)"
 [[ "$accent" =~ ^[0-9a-fA-F]{6}$ ]] || accent=""
 
 stop() {

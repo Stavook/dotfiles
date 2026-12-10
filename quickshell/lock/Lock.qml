@@ -36,7 +36,7 @@ Scope {
 
     Process {
         id: wallFinder
-        command: ["sh", "-c", "ls -t \"$HOME/.config/aether/theme/backgrounds/\"* 2>/dev/null | head -1"]
+        command: ["sh", "-c", "ls -t \"$HOME/.config/iris/theme/backgrounds/\"* 2>/dev/null | head -1"]
         running: true
         stdout: StdioCollector { onStreamFinished: root.wallpaper = text.trim() }
     }

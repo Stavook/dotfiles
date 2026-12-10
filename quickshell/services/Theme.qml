@@ -41,7 +41,7 @@ Singleton {
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/aether-quickshell-colors.json"
+        path: Quickshell.env("HOME") + "/.cache/iris-quickshell-colors.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

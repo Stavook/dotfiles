@@ -1,12 +1,12 @@
-@import url("file:///home/st4v/.config/aether/theme/zen-colors.css");
+@import url("file:///home/st4v/.config/iris/theme/zen-colors.css");
 
 select,
 select option,
 select optgroup {
-  color: var(--aether-fg) !important;
-  background-color: var(--aether-bg) !important;
+  color: var(--iris-fg) !important;
+  background-color: var(--iris-bg) !important;
 }
 
 select option:disabled {
-  color: var(--aether-dim-fg) !important;
+  color: var(--iris-dim-fg) !important;
 }

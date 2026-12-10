@@ -2,7 +2,7 @@
 
 <p align="center">
   Arch Linux + Hyprland (Wayland), themed from one place with
-  Aether.
+  iris.
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 
 ## Highlights
 
-- **One source of colors.** Pick a theme in Aether and the bar, launcher,
+- **One source of colors.** Pick a wallpaper in iris and the bar, launcher,
   notifications, terminal, window borders, lock screen, editor, file manager,
   GTK and Qt apps, browser, Discord, wallpaper and login screen all follow.
   Nothing hardcodes a color.
@@ -47,20 +47,20 @@
 - **Two machines, one repo.** The desktop and the laptop share everything;
   per-machine values sit behind a hostname check in `hypr/hyprland.lua`.
 - **Themed login screen.** The SDDM theme takes its colors and a pre-blurred
-  wallpaper from the current Aether theme.
+  wallpaper from the current iris theme.
 
 ## Structure
 
 | Path | What it is |
 |---|---|
-| `aether/` | Templates and hooks that let Aether color Quickshell, kitty, Hyprland borders, Herdr, Dolphin, GTK apps (including file pickers), Zen and Vesktop |
+| `iris/` | Templates and hooks that let iris color Quickshell, kitty, Hyprland borders, Herdr, Dolphin, GTK apps (including file pickers), Zen, Vesktop, LocalSend and the login screen |
 | `hypr/` | Hyprland (`hyprland.lua`, `hypridle.conf`) |
 | `quickshell/` | The shell: `bar/`, `notifications/`, `launcher/`, `lock/`, `polkit/`, `screensaver/`, `keybinds/`, shared `widgets/` and `services/`, helper `scripts/` |
 | `kitty/` | Terminal |
 | `zsh/` | `.zshrc`, `.p10k.zsh` |
 | `fastfetch/` | System info config and ASCII logo |
 | `zen/chrome/` | Zen browser `userChrome` / `userContent` |
-| `qt6ct/` | Template for the Qt style (Fusion) and font; Aether's hook fills in the icon theme and palette |
+| `qt6ct/` | Template for the Qt style (Fusion) and font; the icon-theme hook fills in the icon theme and palette |
 | `fonts/` | Lucide icon font used by the shell's icons |
 | `fontconfig/` | Default font substitution (JetBrainsMono Nerd Font) |
 | `sddm/` | Login screen theme |
@@ -95,19 +95,21 @@ the device in LocalSend. The share icon in the bar or SUPER+D opens it; it only
 runs (and can receive) while its window is open. `system/apply.sh`
 opens its port (53317) in ufw, only to home-network addresses (`LOCALSEND_NETS` in
 `system/hosts/default.conf`), so it can't be reached on public Wi-Fi. Received
-files land in `~/Downloads`. Aether sets its colors (dark, seeded from the
+files land in `~/Downloads`. iris sets its colors (dark, seeded from the
 accent) and keeps Quick Save off, so every incoming transfer asks first. For a
 PIN on incoming transfers, set one in LocalSend's settings.
 
 ## How theming works
 
-Aether is the only source of colors, the wallpaper and the icon variant. Pick or
-generate a theme in the Aether app and everything below follows: Quickshell,
-kitty, Hyprland borders, Herdr, Dolphin and Qt apps, GTK apps and
-file pickers, Zen, Vesktop, the wallpaper (hyprpaper) and the SDDM login screen.
-Each app has a template in `aether/custom/` and, where needed, a hook that
-reloads it. Your saved themes live in `~/.config/aether/` (not in this repo);
-copy `~/.config/aether/blueprints/` to bring them to another machine.
+[iris](https://github.com/Stavook/iris) is the only source of colors, the
+wallpaper and the icon variant. Open Iris, pick a wallpaper (or a saved theme)
+and everything below follows: Quickshell, kitty, Hyprland borders, Herdr,
+Dolphin and Qt apps, GTK apps and file pickers, Zen, Vesktop, LocalSend, the
+wallpaper (hyprpaper) and the SDDM login screen. Each app has a template in
+`iris/` (linked to `~/.config/iris/templates`) and, where needed, a hook that
+reloads it; iris renders them into `~/.config/iris/theme/` and links each one
+to where the app reads it. Saved themes live in `~/.local/share/iris/themes/`
+(not in this repo); copy that folder to bring them to another machine.
 
 ## Setup
 
@@ -126,12 +128,12 @@ On a new machine, in this order:
    the login screen theme once. It asks for sudo and is safe to re-run;
    `install.sh --links-only` only redoes the links, and `system/apply.sh
    --check` shows what the system step would change.
-3. **Aether:** copy your saved themes to `~/.config/aether/blueprints/` if you
-   have them, open Aether once, run `install.sh --links-only` again (it sets
-   Aether's app toggles once Aether has created its settings), then apply a
-   theme. `install.sh` never picks one, so it can't
-   overwrite yours.
-4. **Vesktop:** Settings → Themes → enable `aether.theme.css` (Discord needs
+3. **iris:** `install.sh` clones and installs iris (the repo is private, so
+   run `gh auth login` first). Copy your saved themes to
+   `~/.local/share/iris/themes/` if you have them, then open Iris from the
+   launcher and apply a wallpaper or theme. `install.sh` never applies one, so
+   it can't overwrite yours.
+4. **Vesktop:** Settings → Themes → enable `iris.theme.css` (Discord needs
    internet to load the theme's base stylesheet).
 5. **Log out and back in.** The Qt and GTK environment variables are read at
    session start.
@@ -175,6 +177,6 @@ Keep `qt6ct`, `papirus-icon-theme`, `adwaita-icon-theme` and `breeze-icons`
 Notes:
 - GTK apps use Adwaita's dark variant (`GTK_THEME` in `hypr/hyprland.lua`, also
   handed to the GTK portal at startup so file pickers come up dark); the
-  colors come from `aether/custom/gtk3` and `gtk4`.
-- Qt apps get their icon theme and palette from the Aether hooks, so
+  colors come from `iris/gtk3` and `gtk4`.
+- Qt apps get their icon theme and palette from the iris hooks, so
   `qt6ct/qt6ct.conf` is a template and isn't linked by `install.sh`.

@@ -1,0 +1,4 @@
+{
+    "template": "colors.json",
+    "destination": "~/.cache/iris-quickshell-colors.json"
+}

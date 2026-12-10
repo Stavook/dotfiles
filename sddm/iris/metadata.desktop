@@ -1,11 +1,11 @@
 [SddmGreeterTheme]
-Name=Aether
-Description=Minimal login screen colored by Aether
+Name=Iris
+Description=Minimal login screen colored by Iris
 Author=st4v
 Type=sddm-theme
 Version=1.0
 MainScript=Main.qml
 ConfigFile=theme.conf
-Theme-Id=aether
+Theme-Id=iris
 Theme-API=2.0
 QtVersion=6

@@ -131,8 +131,8 @@ ForegroundPositive={green.rgb}
 ForegroundVisited={blue.rgb}
 
 [General]
-ColorScheme=Aether
-Name=Aether
+ColorScheme=Iris
+Name=Iris
 TintFactor=0.93
 TitlebarIsAccentColored=false
 shadeSortColumn=true

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-repo="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
-name="$(cat "$HOME/.config/aether/theme/icon-theme-name" 2>/dev/null)"
+repo="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+name="$(cat "${IRIS_THEME_DIR:-$HOME/.config/iris/theme}/icon-theme-name" 2>/dev/null)"
 dirs="${ICON_DIRS:-/usr/share/icons $HOME/.local/share/icons}"
 
 chosen=""

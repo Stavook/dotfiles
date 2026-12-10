@@ -1,15 +1,9 @@
 #!/usr/bin/env bash
-if [ -z "$AETHER_HOOK_DEFERRED" ]; then
-    AETHER_HOOK_DEFERRED=1 setsid "$0" >/dev/null 2>&1 </dev/null &
-    exit 0
-fi
-sleep 3
-
-dir="${AETHER_SDDM_DIR:-/usr/share/sddm/themes/aether}"
+dir="${IRIS_SDDM_DIR:-/usr/share/sddm/themes/iris}"
 [ -w "$dir" ] || exit 0
 
-theme="$HOME/.config/aether/theme"
-wallpaper=$(ls -t "$theme/backgrounds/"* 2>/dev/null | head -1)
+theme="${IRIS_THEME_DIR:-$HOME/.config/iris/theme}"
+wallpaper="${IRIS_WALLPAPER:-$(ls -t "$theme/backgrounds/"* 2>/dev/null | head -1)}"
 
 cp "$theme/sddm-theme.conf.user" "$dir/theme.conf.user"
 rm -f "$dir"/background.*
