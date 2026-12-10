@@ -11,7 +11,7 @@ cp -r "$DOTFILES_DIR/sddm/iris/." "$dir/"
 sudo mkdir -p /etc/sddm.conf.d
 printf '[Theme]\nCurrent=iris\n' | sudo tee /etc/sddm.conf.d/theme.conf >/dev/null
 
-sudo rm -rf /usr/share/sddm/themes/dwarven /usr/share/sddm/themes/aether
+sudo rm -rf /usr/share/sddm/themes/dwarven
 
 "$DOTFILES_DIR/iris/sddm/post-apply.sh"
 echo "SDDM theme installed. Test with: sddm-greeter-qt6 --test-mode --theme $dir"
