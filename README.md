@@ -93,7 +93,11 @@ LocalSend does it: install it on the other device (localsend.org has
 Windows, macOS, iOS and Android builds), be on the same network, and pick
 the device in LocalSend. Here it starts hidden in the tray at login so files
 can come in; the share icon in the bar or SUPER+D opens it. `system/apply.sh`
-opens its port (53317) in ufw. Received files land in `~/Downloads`.
+opens its port (53317) in ufw, only to home-network addresses (`LOCALSEND_NETS` in
+`system/hosts/default.conf`), so it can't be reached on public Wi-Fi. Received
+files land in `~/Downloads`. Aether sets its colors (dark, seeded from the
+accent) and keeps Quick Save off, so every incoming transfer asks first. For a
+PIN on incoming transfers, set one in LocalSend's settings.
 
 ## How theming works
 

@@ -97,11 +97,16 @@ done
 
 echo "== firewall (ufw) =="
 if command -v ufw &>/dev/null && grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null; then
-    if grep -q 'dport 53317' /etc/ufw/user.rules 2>/dev/null; then
-        echo "  open: 53317 (LocalSend)"
-    else
-        run ufw allow 53317 comment LocalSend
+    if grep -qs -- '--dport 53317 -j ACCEPT' /etc/ufw/user.rules /etc/ufw/user6.rules; then
+        run ufw delete allow 53317
     fi
+    for net in "${LOCALSEND_NETS[@]}"; do
+        if grep -qs -- "--dport 53317 -s $net -j ACCEPT" /etc/ufw/user.rules; then
+            echo "  open from $net: 53317 (LocalSend)"
+        else
+            run ufw allow from "$net" to any port 53317 comment LocalSend
+        fi
+    done
 else
     echo "  ufw not active, skipped"
 fi

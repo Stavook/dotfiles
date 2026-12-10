@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+if [ -z "$AETHER_HOOK_DEFERRED" ]; then
+    AETHER_HOOK_DEFERRED=1 setsid "$0" >/dev/null 2>&1 </dev/null &
+    exit 0
+fi
+sleep 1
+
+prefs="$HOME/.local/share/org.localsend.localsend_app/shared_preferences.json"
+accent="$(tr -d '#[:space:]' < "$HOME/.cache/aether-localsend-accent" 2>/dev/null)"
+[ -f "$prefs" ] || exit 0
+[[ "$accent" =~ ^[0-9a-fA-F]{6}$ ]] || exit 0
+
+want() {
+    python3 - "$prefs" "$accent" "$1" <<'PY'
+import json, sys
+path, accent, mode = sys.argv[1:]
+with open(path) as f:
+    data = json.load(f)
+target = {
+    "flutter.ls_color": "custom",
+    "flutter.ls_custom_color": accent.lower(),
+    "flutter.ls_theme": "dark",
+    "flutter.ls_quick_save": "off",
+    "flutter.ls_minimize_to_tray": True,
+    "flutter.ls_https": True,
+}
+if mode == "check":
+    sys.exit(0 if all(data.get(k) == v for k, v in target.items()) else 1)
+data.update(target)
+with open(path, "w") as f:
+    json.dump(data, f)
+PY
+}
+
+want check && exit 0
+
+running=false
+if pgrep -x localsend >/dev/null; then
+    running=true
+    pkill -x localsend
+    for _ in $(seq 50); do pgrep -x localsend >/dev/null || break; sleep 0.1; done
+fi
+want write
+if $running; then
+    setsid localsend --hidden >/dev/null 2>&1 </dev/null &
+fi
+exit 0
