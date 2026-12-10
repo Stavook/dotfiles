@@ -2,7 +2,10 @@
 set -euo pipefail
 
 DOTFILES_REPO="https://github.com/Stavook/dotfiles.git"
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+DOTFILES_DIR=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
 if [ -z "$DOTFILES_DIR" ] || [ ! -d "$DOTFILES_DIR/quickshell" ]; then
   target="$HOME/Projects/dotfiles"
   command -v git &>/dev/null || sudo pacman -S --needed --noconfirm git
@@ -11,7 +14,10 @@ if [ -z "$DOTFILES_DIR" ] || [ ! -d "$DOTFILES_DIR/quickshell" ]; then
   else
     git clone "$DOTFILES_REPO" "$target"
   fi
-  exec "$target/install.sh" "$@"
+  if [ -t 0 ] || [ ! -r /dev/tty ]; then
+    exec "$target/install.sh" "$@"
+  fi
+  exec "$target/install.sh" "$@" </dev/tty
 fi
 BACKUPS=()
 
