@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_REPO="https://github.com/Stavook/dotfiles.git"
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+if [ -z "$DOTFILES_DIR" ] || [ ! -d "$DOTFILES_DIR/quickshell" ]; then
+  target="$HOME/Projects/dotfiles"
+  command -v git &>/dev/null || sudo pacman -S --needed --noconfirm git
+  if [ -d "$target/.git" ]; then
+    git -C "$target" pull --ff-only
+  else
+    git clone "$DOTFILES_REPO" "$target"
+  fi
+  exec "$target/install.sh" "$@"
+fi
 BACKUPS=()
 
 link() {
