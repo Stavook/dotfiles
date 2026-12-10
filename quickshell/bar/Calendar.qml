@@ -32,6 +32,7 @@ ColumnLayout {
     }
 
     GridLayout {
+        Layout.alignment: Qt.AlignHCenter
         columns: 7
         columnSpacing: 2
         rowSpacing: 2

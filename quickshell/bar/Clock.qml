@@ -31,6 +31,6 @@ BarButton {
             else return false;
             return true;
         }
-        Calendar { id: calView; now: sys.date }
+        Calendar { id: calView; now: sys.date; width: Theme.menuWidth }
     }
 }

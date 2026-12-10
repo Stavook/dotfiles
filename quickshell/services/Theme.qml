@@ -28,6 +28,7 @@ Singleton {
     readonly property int fontSize: 18
     readonly property int barFontSize: 18
     readonly property int barHeight: 25
+    readonly property int menuWidth: 340
     readonly property int radius: 0
     readonly property int border: 1
     readonly property int shadow: 3

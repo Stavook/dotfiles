@@ -56,7 +56,7 @@ BarButton {
         }
 
         ColumnLayout {
-            width: 240
+            width: Theme.menuWidth
             spacing: 0
 
             MenuRow { id: lock; icon: ""; text: "Lock"; onClicked: root.run(["loginctl", "lock-session"]) }

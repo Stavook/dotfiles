@@ -33,7 +33,7 @@ BarButton {
         anchorItem: root
         name: "audio"
         ColumnLayout {
-            width: 340
+            width: Theme.menuWidth
             spacing: 2
             RowLayout {
                 Layout.fillWidth: true

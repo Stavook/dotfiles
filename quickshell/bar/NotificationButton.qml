@@ -21,7 +21,7 @@ BarButton {
         onOpenChanged: if (!open) Notifs.markRead()
 
         ColumnLayout {
-            width: 450
+            width: Theme.menuWidth
             spacing: 6
 
             RowLayout {

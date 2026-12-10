@@ -29,7 +29,7 @@ BarButton {
         }
 
         ColumnLayout {
-            width: 460
+            width: Theme.menuWidth
             spacing: 2
 
             TextField {
@@ -71,7 +71,7 @@ BarButton {
                         Label {
                             text: row.t.label !== "" ? row.t.label : Timers.short(Math.round(row.t.duration / 1000))
                             color: row.lit ? Theme.background : row.tint
-                            Layout.preferredWidth: 110
+                            Layout.preferredWidth: 90
                         }
                         Slider {
                             navigable: false
