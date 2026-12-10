@@ -14,7 +14,7 @@ BarButton {
         id: menu
         anchorItem: root
         name: "timer"
-        onOpenChanged: if (open) { Timers.now = Date.now(); Timers.stopAlarm(); }
+        onOpenChanged: { Timers.now = Date.now(); Timers.stopAlarm(); }
 
         ColumnLayout {
             width: 380
