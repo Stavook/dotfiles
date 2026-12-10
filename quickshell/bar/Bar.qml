@@ -43,6 +43,7 @@ PanelWindow {
             Media {}
             Utilities { barWindow: bar }
             Island {
+                TimerButton {}
                 BatteryButton {}
                 AudioButton {}
                 PowerButton {}
