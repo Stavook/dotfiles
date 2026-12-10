@@ -90,7 +90,8 @@ echo "== package cache (paccache) =="
 if command -v paccache &>/dev/null; then
     put "PACCACHE_ARGS='-k$PACCACHE_KEEP'" /etc/conf.d/pacman-contrib || true
     put "[Service]
-ExecStart=/usr/bin/paccache -ruk0" /etc/systemd/system/paccache.service.d/uninstalled.conf && run systemctl daemon-reload || true
+ExecStart=/usr/bin/paccache -ruk0
+ExecStart=/usr/bin/find /var/cache/pacman/pkg -maxdepth 1 -type d -name download-* -mmin +1440 -exec rm -rf {} +" /etc/systemd/system/paccache.service.d/uninstalled.conf && run systemctl daemon-reload || true
     systemctl is-enabled paccache.timer &>/dev/null || run systemctl enable --now paccache.timer
 else
     echo "  pacman-contrib not installed, skipped"
