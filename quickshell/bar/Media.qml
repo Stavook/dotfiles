@@ -11,12 +11,28 @@ Island {
         p.identity.toLowerCase() === "spotify" || p.dbusName.toLowerCase().includes("spotify")) ?? null
     visible: player !== null && player.trackTitle !== ""
 
+    readonly property int target: Theme.menuWidth + 20 + Theme.border * 2 + Theme.shadow
+
+    TextMetrics {
+        id: glyph
+        font.family: Theme.iconFont
+        font.pixelSize: btn.iconSize
+        text: btn.icon
+    }
+
+    TextMetrics {
+        id: space
+        font.family: Theme.font
+        font.pixelSize: Theme.barFontSize
+        text: " "
+    }
+
     TextMetrics {
         id: title
         font.family: Theme.font
         font.pixelSize: Theme.barFontSize
         elide: Text.ElideRight
-        elideWidth: Theme.menuWidth - btn.hpad * 2 - 6
+        elideWidth: root.target - btn.hpad * 2 - glyph.advanceWidth - space.advanceWidth
         text: !root.player ? "" : root.player.trackArtist ? `${root.player.trackTitle} - ${root.player.trackArtist}` : root.player.trackTitle
     }
 
@@ -28,6 +44,7 @@ Island {
         Layout.leftMargin: 6
         Layout.rightMargin: 6
         text: title.elidedText
+        Layout.preferredWidth: title.elidedText !== title.text ? root.target : -1
         onClicked: m => {
             if (m.button === Qt.RightButton) root.player.next();
             else if (m.button === Qt.MiddleButton) card.toggle();
