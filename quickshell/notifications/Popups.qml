@@ -32,6 +32,10 @@ PanelWindow {
                 id: popup
                 required property var modelData
                 readonly property var n: modelData
+                function close() {
+                    if (n.appName === "Timer") Timers.stopAlarm();
+                    n.dismiss();
+                }
                 Layout.fillWidth: true
                 implicitHeight: inner.implicitHeight + 8
                 readonly property color tone: n.urgency === NotificationUrgency.Critical ? Theme.red
@@ -72,7 +76,7 @@ PanelWindow {
                             app: popup.n.appName, summary: popup.n.summary, body: popup.n.body,
                             icon: popup.n.appIcon, image: popup.n.image, urgency: popup.n.urgency, time: Date.now()
                         })
-                        onClose: popup.n.dismiss()
+                        onClose: popup.close()
                     }
 
                     RowLayout {
@@ -107,7 +111,7 @@ PanelWindow {
                             const def = popup.n.actions.find(a => a.identifier === "default");
                             if (def) def.invoke();
                         }
-                        popup.n.dismiss();
+                        popup.close();
                     }
                 }
             }
