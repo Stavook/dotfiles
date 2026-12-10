@@ -16,7 +16,7 @@ Island {
         font.family: Theme.font
         font.pixelSize: Theme.barFontSize
         elide: Text.ElideRight
-        elideWidth: Theme.menuWidth - btn.hpad * 2 - Theme.barFontSize * 2
+        elideWidth: Theme.menuWidth - btn.hpad * 2 - 6
         text: !root.player ? "" : root.player.trackArtist ? `${root.player.trackTitle} - ${root.player.trackArtist}` : root.player.trackTitle
     }
 
