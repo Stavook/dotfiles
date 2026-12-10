@@ -101,6 +101,7 @@ link "$DOTFILES_DIR/hypr/hypridle.conf"  "$HOME/.config/hypr/hypridle.conf"
 link "$DOTFILES_DIR/hypr/hypridle-desktop.conf" "$HOME/.config/hypr/hypridle-desktop.conf"
 link "$DOTFILES_DIR/hypr/toggle-hide.sh" "$HOME/.config/hypr/toggle-hide.sh"
 link "$DOTFILES_DIR/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
+link "$DOTFILES_DIR/wireplumber/wireplumber.conf.d/50-no-app-volume.conf" "$HOME/.config/wireplumber/wireplumber.conf.d/50-no-app-volume.conf"
 link "$DOTFILES_DIR/fonts/lucide.ttf" "$HOME/.local/share/fonts/lucide.ttf"
 
 if [ -f "$HOME/.config/iris/theme/icon-theme-name" ]; then
