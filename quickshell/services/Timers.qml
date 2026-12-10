@@ -19,7 +19,6 @@ Singleton {
 
     readonly property var active: timers.filter(t => !t.done && !t.paused)
     readonly property bool anyDone: timers.some(t => t.done)
-    readonly property bool allPaused: timers.length > 0 && timers.every(t => t.paused || t.done)
     readonly property var next: active.length ? active.reduce((a, b) => a.end < b.end ? a : b) : null
 
     function left(t) {
@@ -101,22 +100,8 @@ Singleton {
         });
     }
 
-    function extend(id, seconds) {
-        update(id, t => {
-            if (t.done) return seconds > 0 ? { done: false, paused: false, end: Date.now() + seconds * 1000, remaining: seconds * 1000 } : {};
-            const ms = seconds * 1000;
-            if (t.paused) return { remaining: Math.max(1000, t.remaining + ms) };
-            return { end: Math.max(Date.now() + 1000, t.end + ms) };
-        });
-    }
-
     function remove(id) {
         timers = timers.filter(t => t.id !== id);
-        save();
-    }
-
-    function clearDone() {
-        timers = timers.filter(t => !t.done);
         save();
     }
 
