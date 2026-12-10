@@ -8,6 +8,13 @@ Singleton {
 
     property var timers: []
     property real now: Date.now()
+    property bool ringing: false
+
+    function stopAlarm() {
+        ringing = false;
+        alarmLimit.stop();
+        player.running = false;
+    }
     readonly property string sound: "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
 
     readonly property var active: timers.filter(t => !t.done && !t.paused)
@@ -119,7 +126,9 @@ Singleton {
         Quickshell.execDetached(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
             "--object-path", "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify",
             "Timer", "0", "alarm-clock", "Timer done", quoted, "[]", "{'urgency': <byte 2>}", "0"]);
-        Quickshell.execDetached(["pw-play", root.sound]);
+        ringing = true;
+        player.running = true;
+        alarmLimit.restart();
     }
 
     function tick() {
@@ -133,6 +142,18 @@ Singleton {
 
     function save() {
         store.setText(JSON.stringify({ timers: timers }));
+    }
+
+    Process {
+        id: player
+        command: ["pw-play", root.sound]
+        onExited: if (root.ringing) running = true
+    }
+
+    Timer {
+        id: alarmLimit
+        interval: 10000
+        onTriggered: root.stopAlarm()
     }
 
     Timer {
@@ -160,6 +181,7 @@ Singleton {
     IpcHandler {
         target: "timer"
         function add(text: string): void { root.addText(text) }
+        function silence(): void { root.stopAlarm() }
         function clear(): void { root.timers = []; root.save(); }
     }
 }
