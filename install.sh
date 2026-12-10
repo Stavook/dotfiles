@@ -135,6 +135,9 @@ fi
 
 link "$HOME/.config/aether/theme/vencord.theme.css" "$HOME/.config/vesktop/themes/aether.theme.css"
 
+echo "== localsend =="
+AETHER_HOOK_DEFERRED=1 "$DOTFILES_DIR/aether/custom/localsend/post-apply.sh"
+
 echo "== zsh =="
 link "$DOTFILES_DIR/zsh/.zshrc"    "$HOME/.zshrc"
 link "$DOTFILES_DIR/zsh/.p10k.zsh" "$HOME/.p10k.zsh"
