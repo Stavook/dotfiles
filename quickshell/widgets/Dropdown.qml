@@ -64,8 +64,12 @@ PanelWindow {
         cursor = Math.max(0, Math.min(cursor, list.length - 1));
         for (let i = 0; i < list.length; i++) list[i].kbFocus = showCursor && i === cursor;
         const it = list[cursor];
-        if (it.input) it.input.forceActiveFocus();
-        else keys.forceActiveFocus();
+        if (it.input) {
+            it.input.forceActiveFocus();
+        } else {
+            for (const r of list) if (r.input) r.input.focus = false;
+            keys.forceActiveFocus();
+        }
     }
 
     function move(step) {

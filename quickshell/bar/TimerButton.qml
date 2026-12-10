@@ -51,6 +51,7 @@ BarButton {
                     property bool kbFocus: false
                     readonly property bool lit: kbFocus || rowMouse.containsMouse
                     readonly property color tint: t.done ? Theme.red : t.paused ? Theme.muted : Theme.foreground
+                    readonly property real progress: t.duration > 0 ? 1 - Timers.left(t) / t.duration : 1
                     function activate() { Timers.toggle(t.id) }
                     function remove() {
                         Timers.remove(t.id);
@@ -60,6 +61,15 @@ BarButton {
                     Layout.fillWidth: true
                     implicitHeight: 32
                     color: lit ? Theme.alpha(tint, 0.9) : "transparent"
+
+                    Rectangle {
+                        visible: !row.t.done
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        height: 2
+                        width: parent.width * Math.min(1, Math.max(0, row.progress))
+                        color: row.lit ? Theme.background : Theme.accent
+                    }
 
                     RowLayout {
                         anchors.fill: parent
