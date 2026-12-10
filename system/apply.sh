@@ -86,6 +86,16 @@ else
     echo "  no snapper config for / (create one with: sudo snapper -c root create-config /)"
 fi
 
+echo "== package cache (paccache) =="
+if command -v paccache &>/dev/null; then
+    put "PACCACHE_ARGS='-k$PACCACHE_KEEP'" /etc/conf.d/pacman-contrib || true
+    put "[Service]
+ExecStart=/usr/bin/paccache -ruk0" /etc/systemd/system/paccache.service.d/uninstalled.conf && run systemctl daemon-reload || true
+    systemctl is-enabled paccache.timer &>/dev/null || run systemctl enable --now paccache.timer
+else
+    echo "  pacman-contrib not installed, skipped"
+fi
+
 echo "== services =="
 for unit in "${DISABLE_UNITS[@]}"; do
     state="$(systemctl is-enabled "$unit" 2>/dev/null || true)"
