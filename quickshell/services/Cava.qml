@@ -8,6 +8,7 @@ Singleton {
 
     readonly property int bars: 24
     readonly property int range: 8
+    readonly property int steps: 8
     property int users: 0
     property bool available: false
     property var levels: Array(bars).fill(0)
@@ -19,10 +20,10 @@ Singleton {
     }
 
     readonly property string config: [
-        "[general]", `bars = ${bars}`, "framerate = 40", "autosens = 1",
+        "[general]", `bars = ${bars}`, "framerate = 60", "autosens = 1",
         "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii",
-        `ascii_max_range = ${range}`, "bar_delimiter = 59", "frame_delimiter = 10",
-        "[smoothing]", "noise_reduction = 60"
+        `ascii_max_range = ${range * steps}`, "bar_delimiter = 59", "frame_delimiter = 10",
+        "[smoothing]", "noise_reduction = 70"
     ].join("\n")
 
     Process {
