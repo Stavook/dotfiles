@@ -3,8 +3,6 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// Month grid. Arrows, scroll or the chevrons change month; Backspace or the
-// title jumps back to today.
 ColumnLayout {
     id: root
     required property date now
@@ -18,7 +16,6 @@ ColumnLayout {
         else if (e.key === Qt.Key_Right) offset++;
         else if (e.key === Qt.Key_Backspace) offset = 0;
     }
-
 
     RowLayout {
         Layout.fillWidth: true
@@ -50,7 +47,6 @@ ColumnLayout {
             }
         }
         Repeater {
-            // 6 weeks starting on the Monday on or before the 1st.
             model: 42
             Rectangle {
                 required property int index

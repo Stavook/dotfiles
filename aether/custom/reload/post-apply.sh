@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# Aether runs hooks before it has finished writing the wallpaper, so wait for
-# it and do the real work in a detached copy of this script.
 if [ -z "$AETHER_HOOK_DEFERRED" ]; then
     AETHER_HOOK_DEFERRED=1 setsid "$0" >/dev/null 2>&1 </dev/null &
     exit 0
 fi
 sleep 3
 
-# Outside Omarchy Aether only copies the wallpaper into theme/backgrounds/.
-# Point hyprpaper at it (it only reads its config at startup, so restart it).
 wallpaper=$(ls -t "$HOME/.config/aether/theme/backgrounds/"* 2>/dev/null | head -1)
 if [ -n "$wallpaper" ]; then
     cat > "$HOME/.config/hypr/hyprpaper.conf" <<EOF
@@ -25,6 +21,5 @@ EOF
     setsid hyprpaper >/dev/null 2>&1 &
 fi
 
-# Reload apps that don't watch their generated theme files (Quickshell does).
 pkill -SIGUSR1 kitty
 exit 0

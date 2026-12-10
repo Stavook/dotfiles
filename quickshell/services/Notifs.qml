@@ -4,18 +4,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
 
-// The notification daemon. Every notification goes into `history`, which is
-// saved to ~/.local/state/quickshell/notifications.json and so survives
-// reboots. Do-not-disturb starts on (as mako did): popups are hidden but
-// notifications are still collected.
 Singleton {
     id: root
 
     property bool dnd: true
-    property var history: []      // newest first: {id, app, summary, body, icon, time, urgency}
+    property var history: []
     property int unread: 0
     readonly property int maxHistory: 100
-    // Live notifications shown as popups.
     property list<QtObject> popups: []
 
     function clear() {

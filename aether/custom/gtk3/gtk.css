@@ -1,5 +1,3 @@
-/* Recolors GTK3's built-in Adwaita theme with plain style rules (GTK3 ignores
-   @define-color overrides for it). Colors come from Aether. */
 window, .background {
   background-color: {background};
   color: {foreground};

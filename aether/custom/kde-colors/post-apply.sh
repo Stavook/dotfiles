@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# KDE apps (Dolphin) read colors from kdeglobals, not from the .colors file.
-# Replace kdeglobals' color sections with the freshly generated scheme.
 set -euo pipefail
 
 scheme="$HOME/.local/share/color-schemes/Aether.colors"

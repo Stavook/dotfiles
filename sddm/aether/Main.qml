@@ -10,8 +10,6 @@ Rectangle {
 
     property int sessionIndex: session.index
 
-    // Colors come from theme.conf (defaults) overridden by theme.conf.user,
-    // which Aether generates (aether/custom/sddm).
     property color cBg: config.bg
     property color cFg: config.fg
     property color cAccent: config.accent
@@ -52,7 +50,6 @@ Rectangle {
         onTriggered: timeText.text = Qt.formatDateTime(new Date(), "HH:mm")
     }
 
-    // Centered: clock, hostname, preselected user, password, login button
     Column {
         anchors.centerIn: parent
         spacing: 16
@@ -143,7 +140,6 @@ Rectangle {
         }
     }
 
-    // Top left: session picker
     ComboBox {
         id: session
         anchors.top: parent.top
@@ -163,7 +159,6 @@ Rectangle {
         KeyNavigation.tab: layoutBox
     }
 
-    // Bottom left: keyboard layout
     LayoutBox {
         id: layoutBox
         anchors.bottom: parent.bottom
@@ -183,7 +178,6 @@ Rectangle {
         KeyNavigation.tab: pw_entry
     }
 
-    // Bottom right: power actions
     Row {
         anchors.bottom: parent.bottom
         anchors.right: parent.right

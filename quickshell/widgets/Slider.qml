@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Horizontal 0..1 slider drawn as a row of blocks. Drag, click, scroll, or
-// Left/Right when it has the keyboard cursor.
 Item {
     id: root
     property real value: 0

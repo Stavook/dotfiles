@@ -6,15 +6,11 @@ import Quickshell.Wayland
 import qs.services
 import qs.widgets
 
-// Screensaver: digital rain in the accent color behind a pixel-art S, on
-// every monitor. hypridle starts it after a few idle minutes; any key or mouse
-// movement ends it (after a short grace so the motion that ended idleness
-// doesn't count). `qs ipc call screensaver start|stop`.
 Scope {
     id: root
     property bool active: false
     property CloseOnSwitch closer: CloseOnSwitch { active: root.active; onSwitched: root.stop() }
-    property bool armed: false        // input only dismisses after the grace
+    property bool armed: false
 
     function start() {
         if (active) return;
@@ -32,8 +28,6 @@ Scope {
         function stop(): void { root.stop() }
     }
 
-    // The S, 14x14. Body cells get a bevel (lit top-left edges, shaded
-    // bottom-right), a two-cell extrusion down-right and a black outline.
     readonly property var glyph: [
         "..##########..",
         ".############.",
@@ -51,7 +45,6 @@ Scope {
         "..##########.."
     ]
     readonly property int depth: 2
-    // [{x, y, kind}] with kind: body, lit, shade, side, outline.
     readonly property var pixels: {
         const on = (x, y) => y >= 0 && y < glyph.length && x >= 0 && x < glyph[y].length && glyph[y][x] === "#";
         const side = (x, y) => { for (let d = 1; d <= depth; d++) if (on(x - d, y - d)) return true; return false; };
@@ -89,7 +82,6 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
 
-            // Digital rain: one falling head per column, trails fade out.
             Canvas {
                 id: rain
                 anchors.fill: parent
@@ -137,7 +129,6 @@ Scope {
                 }
             }
 
-            // Scanlines.
             Column {
                 anchors.fill: parent
                 opacity: 0.25
@@ -148,15 +139,13 @@ Scope {
                 }
             }
 
-            // The pixel-art S; it drifts slowly to avoid burn-in, and a glint
-            // sweeps across it now and then.
             Item {
                 id: art
                 readonly property int cell: 20
                 readonly property int span: 14 + root.depth + 2
                 property real fx: 0.5
                 property real fy: 0.45
-                property int glint: -100          // diagonal (x + y) being lit
+                property int glint: -100
                 width: span * cell
                 height: span * cell
                 x: fx * (win.width - width)
@@ -179,8 +168,6 @@ Scope {
                         readonly property var p: modelData
                         readonly property bool glinting: (p.kind === "body" || p.kind === "lit" || p.kind === "shade")
                             && Math.abs(p.x + p.y - art.glint) <= 1
-                        // A black cell with the pixel inset by 1px, so the
-                        // letter reads as pixels and the rain never shows through.
                         x: p.x * art.cell
                         y: p.y * art.cell
                         width: art.cell

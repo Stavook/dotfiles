@@ -1,4 +1,3 @@
-/* Recolors GTK4's built-in Adwaita theme. Colors come from Aether. */
 @define-color window_bg_color {background};
 @define-color window_fg_color {foreground};
 @define-color view_bg_color {dark_bg};
@@ -24,8 +23,6 @@
 @define-color warning_color {orange};
 @define-color error_color {red};
 
-/* Plain style rules for GTK4 apps without libadwaita, which ignore the names
-   above. */
 window, window.background, window.dialog, .background, notebook, notebook > stack,
 scrolledwindow, viewport, paned, stack {
   background-color: {background};

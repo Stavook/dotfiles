@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Active layout of the main keyboard, as a short label (EN, GR).
 Singleton {
     id: root
     property string label: ""

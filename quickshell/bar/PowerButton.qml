@@ -6,15 +6,10 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.widgets
 
-// Power menu (SUPER+X, `qs ipc call menu toggle power`): session actions,
-// keep-awake, screensaver, and on machines with TLP (the laptop) the battery
-// state and power profiles. Arrows + Enter, or the letter in [ ] directly.
 BarButton {
     id: root
     icon: ""
     hoverTint: Theme.orange
-    // Last item on the right: the icon ends 6px from the screen edge (its own
-    // 6px padding), like the first workspace block on the left.
     Layout.rightMargin: 0
     onClicked: menu.toggle()
 
@@ -29,7 +24,6 @@ BarButton {
         Quickshell.execDetached(cmd);
     }
 
-    // TLP profiles; the GPU mode file is kept for scripts on the laptop.
     function setProfile(name, gpu) {
         profile = name;
         profileStore.setText(name);
@@ -96,5 +90,4 @@ BarButton {
             MenuRow { visible: root.hasTlp; icon: ""; text: "Power saver"; selected: root.profile === "power-saver"; onClicked: root.setProfile("power-saver", "radeon") }
         }
     }
-
 }

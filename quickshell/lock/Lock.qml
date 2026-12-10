@@ -8,11 +8,6 @@ import Quickshell.Services.Pam
 import qs.services
 import qs.widgets
 
-// Lock screen. `qs ipc call lock lock` locks (hypridle's lock_cmd and
-// `loginctl lock-session` go through that). The password is checked by PAM
-// with the stock "login" config. If the shell crashes while locked, Hyprland
-// keeps the session locked; run `qs` again from a TTY to get the prompt back
-// (hyprland.lua allows restoring the lock).
 Scope {
     id: root
     property string wallpaper: ""
@@ -39,7 +34,6 @@ Scope {
         function lock(): void { root.lock() }
     }
 
-    // Newest Aether wallpaper.
     Process {
         id: wallFinder
         command: ["sh", "-c", "ls -t \"$HOME/.config/aether/theme/backgrounds/\"* 2>/dev/null | head -1"]

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// One-line text input with a placeholder.
 Rectangle {
     id: root
     property string placeholder: ""

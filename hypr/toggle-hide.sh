@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Toggles the focused window between its current workspace and the special
-# scratchpad workspace, so one key both hides and un-hides.
-
 workspace=$(hyprctl activewindow -j | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['name'])")
 
 if [ "$workspace" = "special:magic" ]; then

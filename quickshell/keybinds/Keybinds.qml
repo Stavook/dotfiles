@@ -7,10 +7,6 @@ import Quickshell.Hyprland
 import qs.services
 import qs.widgets
 
-// Keybind sheet (SUPER+F1, `qs ipc call keybinds toggle`). Read live from
-// `hyprctl binds -j`, grouped by the "Group: text" descriptions set in
-// hyprland.lua, so it never goes stale. Type to filter, Up/Down/PgUp/PgDn
-// scroll, Escape clears the filter or closes.
 PanelWindow {
     id: root
     property bool open: false
@@ -50,8 +46,6 @@ PanelWindow {
         return k.startsWith("XF86") ? k.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2") : k;
     }
 
-    // Sections [{name, rows: [{keys: [..], text}]}]; "Go to 1..10" style rows
-    // with the same modifiers are folded into one.
     readonly property var sections: {
         const q = filter.text.trim().toLowerCase();
         const groups = {};
@@ -104,7 +98,7 @@ PanelWindow {
         y: Math.max(40, root.height * 0.10)
         padding: 12
 
-        MouseArea { width: 1080; height: Math.min(root.height * 0.72, 640) }   // keep clicks inside
+        MouseArea { width: 1080; height: Math.min(root.height * 0.72, 640) }
 
         ColumnLayout {
             width: 1080

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Small section label inside a panel.
 Label {
     color: Theme.muted
     font.pixelSize: Theme.fontSize - 4

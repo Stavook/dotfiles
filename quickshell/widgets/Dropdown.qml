@@ -3,25 +3,14 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// A menu that drops down under a bar item, in a Panel. It covers the screen
-// below the bar (click outside to close) and takes the keyboard:
-//   Up/Down (or Tab)  move between rows      Enter    activate
-//   Left/Right        adjust (sliders)       Delete   remove (notifications)
-//   Escape            close
-// Rows opt in with `navigable: true` and get `kbFocus`, `activate()`, and
-// optionally `adjust(step)` / `remove()`. `keyHandler(event)` runs first and
-// returns true to take a key (the calendar uses it for months).
 PanelWindow {
     id: popup
     required property Item anchorItem
     property string name: ""
-    // Centre of the anchor item, in screen x, taken when the menu opens.
     property real anchorX: 0
     property bool open: false
     property var keyHandler: null
     property int cursor: 0
-    // The keyboard marker stays hidden until a key is pressed, so a menu
-    // opened with the mouse shows no focused row.
     property bool showCursor: false
     default property alias content: panel.content
 
@@ -32,7 +21,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     property CloseOnSwitch closer: CloseOnSwitch { active: popup.open; onSwitched: popup.open = false }
-    // Respect the bar's zone, so the bar stays clickable while a menu is open.
     exclusionMode: ExclusionMode.Normal
     anchors { top: true; bottom: true; left: true; right: true }
 
@@ -53,13 +41,10 @@ PanelWindow {
         }
     }
 
-    // Remember where the anchor is; the panel's x is a binding (below), so it
-    // stays centred under it once its contents have been measured.
     function place() {
         anchorX = anchorItem.mapToItem(null, anchorItem.width / 2, 0).x;
     }
 
-    // Navigable rows in visual order.
     function rows() {
         const out = [];
         const walk = it => {
@@ -90,7 +75,6 @@ PanelWindow {
         focusCursor();
     }
 
-    // Rows appear and disappear (Wi-Fi lists, notifications): keep the marker right.
     Timer { interval: 300; running: popup.open; repeat: true; onTriggered: popup.focusCursorQuiet() }
     function focusCursorQuiet() {
         const list = rows();
@@ -111,7 +95,6 @@ PanelWindow {
             if (popup.keyHandler && popup.keyHandler(e)) { e.accepted = true; return; }
             const list = popup.rows();
             const it = list[popup.cursor];
-            // First navigation key only reveals the marker on the first row.
             const nav = [Qt.Key_Down, Qt.Key_Up, Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_J, Qt.Key_K,
                          Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space, Qt.Key_Left, Qt.Key_Right,
                          Qt.Key_H, Qt.Key_L, Qt.Key_Delete];
@@ -142,7 +125,6 @@ PanelWindow {
             e.accepted = true;
         }
 
-        // Keep clicks inside the panel from closing the menu.
         MouseArea { x: panel.x; y: panel.y; width: panel.implicitWidth; height: panel.implicitHeight }
 
         Panel {

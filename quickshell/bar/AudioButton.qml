@@ -5,7 +5,6 @@ import Quickshell.Services.Pipewire
 import qs.services
 import qs.widgets
 
-// Volume icon; scroll changes volume, click opens output devices and a slider.
 BarButton {
     id: root
     readonly property var sink: Pipewire.defaultAudioSink
@@ -14,7 +13,6 @@ BarButton {
     readonly property bool headphones: (sink?.description ?? "").toLowerCase().match(/headphone|headset/) !== null
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
 
-    // Default input, controlled from the menu (the mic has no bar item).
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool micMuted: source?.audio?.muted ?? true
 

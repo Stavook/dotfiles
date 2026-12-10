@@ -5,8 +5,6 @@ import Quickshell.Services.Mpris
 import qs.services
 import qs.widgets
 
-// Spotify only (other players never show here). Click plays/pauses, right
-// click skips, middle click opens a card with the cover and controls.
 Island {
     id: root
     readonly property var player: Mpris.players.values.find(p =>
@@ -16,7 +14,6 @@ Island {
     BarButton {
         id: btn
         icon: root.player?.isPlaying ? "" : ""
-        // Paused turns the whole module red, as in the old waybar.
         tint: root.player?.isPlaying ? Theme.foreground : Theme.red
         hpad: 10
         Layout.leftMargin: 6

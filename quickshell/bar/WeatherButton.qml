@@ -8,7 +8,6 @@ BarButton {
     visible: Weather.ready
     icon: Weather.icon
     text: Weather.temp + "°"
-    // Click shows the details and refreshes them.
     onClicked: card.toggle()
 
     Dropdown {

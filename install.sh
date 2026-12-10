@@ -4,8 +4,6 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUPS=()
 
-# link <source-in-dotfiles> <target-path>
-# Idempotent, non-destructive symlink creation. Used for every mapping below.
 link() {
   local src="$1"
   local target="$2"
@@ -31,8 +29,6 @@ link() {
   echo "  linked: $target -> $src"
 }
 
-# ./install.sh               packages, config links, system settings, login screen
-# ./install.sh --links-only  only (re)create the config links, no sudo
 LINKS_ONLY=false
 [ "${1:-}" = "--links-only" ] && LINKS_ONLY=true
 
@@ -43,9 +39,10 @@ PACMAN_PACKAGES=(
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
-  upower syncthing zenity git base-devel
+  upower git base-devel
+  syncthing
 )
-AUR_PACKAGES=(zen-browser-bin zsh-theme-powerlevel10k-git aether yaru-icon-theme)
+AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git aether yaru-icon-theme)
 
 echo "Bootstrapping dotfiles from $DOTFILES_DIR"
 
@@ -79,8 +76,6 @@ link "$DOTFILES_DIR/hypr/toggle-hide.sh" "$HOME/.config/hypr/toggle-hide.sh"
 link "$DOTFILES_DIR/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
 link "$DOTFILES_DIR/fonts/lucide.ttf" "$HOME/.local/share/fonts/lucide.ttf"
 
-# Aether's icon-theme hook picks the icons once a theme is applied; Papirus is
-# only a placeholder until then, so re-running this doesn't undo the hook.
 if [ -f "$HOME/.config/aether/theme/icon-theme-name" ]; then
   set_icons=false
 else
@@ -97,8 +92,6 @@ if command -v gsettings &>/dev/null; then
   echo "  set gsettings theme/icons/fonts"
 fi
 
-# KDE Frameworks apps (Dolphin) read icons and fonts from kdeglobals, which
-# takes precedence over qt6ct.
 if command -v kwriteconfig6 &>/dev/null; then
   kde_font="JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
   $set_icons && kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
@@ -112,17 +105,12 @@ fi
 echo "== aether (colors for quickshell/kitty/hyprland/herdr/dolphin/zen/vesktop) =="
 link "$DOTFILES_DIR/aether/custom" "$HOME/.config/aether/custom"
 
-# Quickshell replaced waybar, wofi, mako, hyprlock and hyprpolkitagent: stop
-# the ones that start on their own so they don't fight over the same roles.
 if command -v systemctl &>/dev/null; then
   for unit in waybar.service mako.service hyprpolkitagent.service; do
     systemctl --user disable --now "$unit" 2>/dev/null || true
   done
 fi
 
-# Aether's own templates for the apps Quickshell replaced must stay off (and
-# kitty/vencord on), or they'd fight aether/custom/. Aether creates the file on
-# first start, so this only runs once it exists.
 aether_settings="$HOME/.config/aether/settings.json"
 if [ -f "$aether_settings" ]; then
   python3 - "$aether_settings" <<'PY'
@@ -139,16 +127,12 @@ if any(apps.get(k) != v for k, v in want.items()):
 PY
 fi
 
-# No theme is applied here on purpose, so re-running install.sh never overwrites
-# the one you picked. On a new machine, open Aether and apply a theme once.
 if ! command -v aether &>/dev/null; then
   echo "  aether not installed -- colors won't be generated until it is"
 elif [ ! -f "$HOME/.config/aether/theme/colors.toml" ]; then
   echo "  no Aether theme applied yet -- open Aether and apply one"
 fi
 
-# Aether only writes the Vencord theme into its own dir; Vesktop reads
-# ~/.config/vesktop/themes. Enable "aether.theme.css" in Vesktop's settings.
 link "$HOME/.config/aether/theme/vencord.theme.css" "$HOME/.config/vesktop/themes/aether.theme.css"
 
 echo "== zsh =="
@@ -162,8 +146,6 @@ if [ ! -f "$zen_profiles_ini" ]; then
   echo "  Zen has never been run (no profiles.ini found)."
   echo "  Launch Zen once to create a default profile, then re-run this script."
 else
-  # The [InstallXXXX] section's Default= is the profile Zen/Firefox actually
-  # uses, and takes precedence over any [ProfileN] Default=1 flag.
   install_default_path=$(awk '
     /^\[Install/ { f=1; next }
     /^\[/        { f=0 }
@@ -188,7 +170,6 @@ if ! $LINKS_ONLY; then
   echo "== system settings =="
   "$DOTFILES_DIR/system/apply.sh"
 
-  # Login screen, once: after it the theme folder belongs to you.
   if [ "$(stat -c %U /usr/share/sddm/themes/aether 2>/dev/null)" != "$USER" ]; then
     echo "== login screen =="
     "$DOTFILES_DIR/sddm/setup.sh"

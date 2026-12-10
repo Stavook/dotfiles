@@ -36,8 +36,9 @@
   in the power menu (or SUPER+SHIFT+A) keeps the machine fully awake.
 - **Console-style launcher.** A `>` prompt over apps grouped by their desktop
   categories (Internet, Development, Games, Media, …); type to search all of them.
-- **Share files between devices.** `~/Share` is a Syncthing folder: pair a
-  device, switch it on, then drop files on the share menu or pick them.
+- **Send files between devices.** The share icon (or SUPER+D) opens
+  LocalSend, which talks to LocalSend on Linux, Windows, macOS and phones on
+  the same network.
 - **Keybind sheet.** SUPER+F1 lists every bind, read live from Hyprland and
   grouped by the descriptions in `hyprland.lua`.
 - **Notification center.** Starts in do-not-disturb, collects everything, and
@@ -78,20 +79,21 @@ SUPER+F1 shows all of them. The shell ones:
 | SUPER+M | Sound |
 | SUPER+W | Network |
 | SUPER+T | Calendar |
-| SUPER+D | Share files |
+| SUPER+D | Send files (LocalSend) |
 | SUPER+L | Lock |
 | SUPER+SHIFT+A | Keep awake on / off |
 | SUPER+SHIFT+Z | Screensaver |
 
 Any menu also opens with `qs ipc call menu toggle <name>` (power, audio,
-network, notifications, calendar, weather, media, share).
+network, notifications, calendar, weather, media).
 
 ## Sharing files
 
-The share menu (SUPER+D) works on Syncthing. On each machine: open the menu,
-use "Copy this device's ID", and on the other machine "Pair a device…" and
-paste it (both sides pair each other). Then switch the device on in the list;
-files in `~/Share` sync to every device switched on.
+LocalSend does it: install it on the other device (localsend.org has
+Windows, macOS, iOS and Android builds), be on the same network, and pick
+the device in LocalSend. Here it starts hidden in the tray at login so files
+can come in; the share icon in the bar or SUPER+D opens it. `system/apply.sh`
+opens its port (53317) in ufw. Received files land in `~/Downloads`.
 
 ## How theming works
 

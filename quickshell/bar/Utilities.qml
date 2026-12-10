@@ -4,7 +4,6 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Drawer: only the chevron shows until clicked, then the rest slides out.
 Island {
     id: root
     required property var barWindow

@@ -4,12 +4,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Every named dropdown registers here, so only one is open at a time and
-// keybinds can open them: `qs ipc call menu toggle power` (names: power, audio,
-// network, battery, notifications, calendar, weather, media, share, awake).
 Singleton {
     id: root
-    property var registry: []          // [{name, menu}]
+    property var registry: []
     property var current: null
 
     function register(name, menu) {
@@ -19,7 +16,6 @@ Singleton {
         registry = registry.filter(r => r.menu !== menu);
     }
 
-    // Called by a dropdown when it opens: close whichever was open before.
     function opened(menu) {
         if (current && current !== menu) current.open = false;
         current = menu;
@@ -28,7 +24,6 @@ Singleton {
         if (current === menu) current = null;
     }
 
-    // The one on the focused monitor, else any.
     function find(name) {
         const all = registry.filter(r => r.name === name);
         const mon = Hyprland.focusedMonitor?.name;

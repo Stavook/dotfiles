@@ -5,8 +5,6 @@ import Quickshell.Hyprland
 import qs.services
 import qs.widgets
 
-// Workspace numbers on this monitor: the active one is a solid accent block,
-// hover fills orange. The first block starts 6px from the screen edge.
 Item {
     id: root
     required property var screen

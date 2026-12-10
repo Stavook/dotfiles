@@ -4,13 +4,11 @@ import Quickshell
 import Quickshell.Widgets
 import qs.services
 
-// One notification: app icon or image, summary, body and age.
 Rectangle {
     id: card
     required property var entry
     property bool live: false
     signal close()
-    // In the history list: Delete removes it, Enter too.
     property bool navigable: !live
     property bool kbFocus: false
     function remove() { card.close() }
@@ -22,7 +20,6 @@ Rectangle {
     border.width: kbFocus ? 1 : 0
     border.color: Theme.accent
 
-    // Urgency stripe on the left.
     Rectangle {
         width: 2
         height: parent.height

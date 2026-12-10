@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# System-level settings that live outside $HOME: boot (GRUB), swap, the OOM
-# killer, btrfs snapshots, TLP and which services run. Shared values are in
-# hosts/default.conf; a file named after /etc/hostname overrides them.
-#
-#   system/apply.sh          apply (asks for sudo), safe to re-run
-#   system/apply.sh --check  only print what would change
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,10 +6,8 @@ HOST="$(cat /etc/hostname)"
 CHECK=false
 [ "${1:-}" = "--check" ] && CHECK=true
 
-# shellcheck source=hosts/default.conf
 source "$DIR/hosts/default.conf"
 if [ -f "$DIR/hosts/$HOST.conf" ]; then
-    # shellcheck disable=SC1090
     source "$DIR/hosts/$HOST.conf"
     echo "Host $HOST: using hosts/$HOST.conf"
 else
@@ -28,7 +20,6 @@ run() {
     if $CHECK; then echo "  would run: $*"; else echo "  running: $*"; sudo "$@"; fi
 }
 
-# put <content> <destination>: write a root-owned file only if it differs.
 put() {
     local content="$1" dest="$2" tmp
     if [ -f "$dest" ] && [ "$(cat "$dest")" = "$content" ]; then
@@ -53,8 +44,6 @@ else
 fi
 
 echo "== boot (GRUB) =="
-# GRUB reads /etc/default/grub.d/*.cfg after /etc/default/grub, so this file
-# wins without editing the stock one.
 grub_cfg="# Written by dotfiles/system/apply.sh, edit system/hosts/*.conf instead.
 GRUB_TIMEOUT=$GRUB_TIMEOUT
 GRUB_TIMEOUT_STYLE=$GRUB_TIMEOUT_STYLE
@@ -64,8 +53,6 @@ if put "$grub_cfg" /etc/default/grub.d/99-dotfiles.cfg; then
 fi
 
 echo "== OOM killer (earlyoom) =="
-# systemd-oomd killed whole sessions when RAM ran out; earlyoom kills the
-# biggest process instead and never the compositor or the shell.
 put "EARLYOOM_ARGS=\"$EARLYOOM_ARGS\"" /etc/default/earlyoom && run systemctl restart earlyoom || true
 systemctl is-enabled earlyoom &>/dev/null || run systemctl enable --now earlyoom
 [ "$(systemctl is-enabled systemd-oomd 2>/dev/null)" = "masked" ] || run systemctl mask --now systemd-oomd
@@ -86,7 +73,6 @@ else
 fi
 
 echo "== snapshots (snapper) =="
-# Keep only the last few pacman pre/post snapshots of /, no timeline.
 if [ -f /etc/snapper/configs/root ]; then
     want="NUMBER_LIMIT=\"$SNAPPER_LIMIT\" NUMBER_LIMIT_IMPORTANT=\"$SNAPPER_LIMIT\" TIMELINE_CREATE=\"no\""
     ok=true
@@ -108,6 +94,17 @@ for unit in "${DISABLE_UNITS[@]}"; do
         *) echo "  off: $unit (${state:-not installed})" ;;
     esac
 done
+
+echo "== firewall (ufw) =="
+if command -v ufw &>/dev/null && grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null; then
+    if grep -q 'dport 53317' /etc/ufw/user.rules 2>/dev/null; then
+        echo "  open: 53317 (LocalSend)"
+    else
+        run ufw allow 53317 comment LocalSend
+    fi
+else
+    echo "  ufw not active, skipped"
+fi
 
 echo "== TLP (laptop) =="
 if command -v tlp &>/dev/null; then

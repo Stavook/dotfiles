@@ -2,9 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// A full-width row in a menu: icon, text, optional detail on the right.
-// `selected` marks the current choice (thin accent bar on the left); the
-// keyboard cursor or the mouse inverts the row.
 Rectangle {
     id: row
     property string icon: ""

@@ -4,8 +4,6 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Time on the bar. Click opens the calendar, right click swaps in the date,
-// scroll (or the arrow keys) changes the calendar's month.
 BarButton {
     id: clock
     property bool showDate: false
@@ -26,7 +24,6 @@ BarButton {
         id: cal
         anchorItem: clock
         name: "calendar"
-        // Left/Right change month, Backspace jumps to today.
         keyHandler: e => {
             if (e.key === Qt.Key_Left || e.key === Qt.Key_H) calView.offset--;
             else if (e.key === Qt.Key_Right || e.key === Qt.Key_L) calView.offset++;

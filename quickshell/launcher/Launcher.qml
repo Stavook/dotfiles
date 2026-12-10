@@ -8,17 +8,12 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// App launcher (SUPER+SPACE, `qs ipc call launcher toggle`), console style:
-// a `>` prompt on top, then the apps under collapsible categories (from their
-// desktop files). Typing shows every match, categories opened.
-//   Up/Down     move                 Enter     launch / open-close category
-//   Right/Left  open / close         Escape    clear search, then close
 PanelWindow {
     id: root
     property bool open: false
     property int selected: 0
     property var expanded: ({})
-    readonly property int big: Theme.fontSize + 2   // launcher text, a size up from menus
+    readonly property int big: Theme.fontSize + 2
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     visible: open
@@ -35,7 +30,6 @@ PanelWindow {
         if (open) { search.text = ""; selected = 0; expanded = ({}); search.forceActiveFocus(); }
     }
 
-    // An app goes in the first group whose categories it has; "Other" takes the rest.
     readonly property var groups: [
         { name: "Internet", icon: "\ue0e8",    cats: ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging", "P2P", "FileTransfer"] },
         { name: "Development", icon: "\ue093", cats: ["Development", "IDE", "Building", "Debugger", "RevisionControl"] },
@@ -62,7 +56,6 @@ PanelWindow {
         if (name.includes(q)) return 60;
         const extra = `${app.genericName} ${app.comment} ${(app.keywords ?? []).join(" ")}`.toLowerCase();
         if (extra.includes(q)) return 30;
-        // Letters in order, like "ff" for Firefox.
         let i = 0;
         for (const ch of name) if (ch === q[i]) i++;
         return i === q.length ? 10 : 0;
@@ -70,7 +63,6 @@ PanelWindow {
 
     readonly property string query: search.text.trim().toLowerCase()
 
-    // Flat list of what's shown: category headers and the apps under open ones.
     readonly property var rows: {
         const byGroup = groups.map(() => []);
         for (const a of DesktopEntries.applications.values) {
@@ -91,7 +83,6 @@ PanelWindow {
         return out;
     }
 
-    // While searching, start on the best match rather than the first header.
     onQueryChanged: selected = query === "" ? 0 : Math.max(0, rows.findIndex(r => !r.header))
 
     function setOpen(name, value) {
@@ -129,14 +120,13 @@ PanelWindow {
         x: (root.width - implicitWidth) / 2
         y: root.height * 0.18
 
-        MouseArea { width: 520; height: 580 }   // keep clicks inside
+        MouseArea { width: 520; height: 580 }
 
         ColumnLayout {
             width: 520
             height: 580
             spacing: 8
 
-            // Prompt: `> query` with a block cursor, no box.
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 6
@@ -211,7 +201,6 @@ PanelWindow {
                         anchors.rightMargin: 8
                         spacing: 8
 
-                        // Category header: icon, name, count.
                         Icon {
                             visible: row.modelData.header
                             text: row.modelData.icon ?? ""
@@ -233,7 +222,6 @@ PanelWindow {
                             font.pixelSize: root.big - 4
                         }
 
-                        // App.
                         IconImage {
                             visible: !row.modelData.header
                             implicitSize: 24

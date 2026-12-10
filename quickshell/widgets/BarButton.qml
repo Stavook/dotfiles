@@ -2,9 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Clickable item: an optional icon and text. On the bar it looks like the old
-// waybar modules (18px, 6px padding, no background). Inside a dropdown set
-// `inMenu: true` for the smaller size and a hover highlight.
 Item {
     id: btn
     property string icon: ""
@@ -16,7 +13,6 @@ Item {
     property int hpad: inMenu ? 8 : 6
     property real iconSize: Theme.barFontSize
     readonly property bool hovered: mouse.containsMouse
-    // Keyboard navigation inside a Dropdown.
     property bool navigable: inMenu
     property bool kbFocus: false
     function activate() { btn.clicked({ button: Qt.LeftButton }) }
@@ -47,7 +43,6 @@ Item {
         }
         Label {
             visible: btn.text !== ""
-            // A space between icon and text, as in the waybar formats.
             text: (btn.icon !== "" ? " " : "") + btn.text
             color: btn.inMenu && (btn.lit || btn.active) ? Theme.background
                  : btn.hovered ? btn.hoverTint : btn.tint

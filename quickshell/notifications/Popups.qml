@@ -7,8 +7,6 @@ import Quickshell.Services.Notifications
 import qs.services
 import qs.widgets
 
-// Live notifications, stacked under the bar on the focused monitor. They
-// expire after 5 s (critical ones stay). Click runs the default action.
 PanelWindow {
     id: root
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -42,7 +40,6 @@ PanelWindow {
                 border.width: Theme.border
                 border.color: Theme.alpha(tone, 0.7)
 
-                // Hard shadow.
                 Rectangle {
                     x: Theme.shadow; y: Theme.shadow; z: -2
                     width: parent.width; height: parent.height

@@ -7,8 +7,6 @@ import Quickshell.Services.Polkit
 import qs.services
 import qs.widgets
 
-// Polkit agent (replaces hyprpolkitagent): the password prompt apps get when
-// they ask for admin rights, e.g. `pkexec tlp` from the battery menu.
 Scope {
     id: root
 
@@ -23,8 +21,6 @@ Scope {
         WlrLayershell.namespace: "quickshell-polkit"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        // Exclusive on purpose: with OnDemand a workspace switch would send
-        // the password being typed to the window behind.
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; bottom: true; left: true; right: true }
         color: Theme.alpha(Theme.darkerBg, 0.5)

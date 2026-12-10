@@ -5,12 +5,10 @@ import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import qs.services
 
-// System tray. Left click activates, right click opens the app's menu.
 RowLayout {
     id: root
     required property var barWindow
     spacing: 2
-    // 6px on each side and 16px icons, as the old waybar tray.
     Layout.leftMargin: 6
     Layout.rightMargin: 6
 
@@ -24,7 +22,6 @@ RowLayout {
             IconImage {
                 anchors.centerIn: parent
                 implicitSize: 16
-                // Spotify's own tray icon is broken, use its launcher icon.
                 source: slot.modelData.id === "spotify-client"
                     ? "file:///usr/share/icons/hicolor/22x22/apps/spotify-launcher.png"
                     : slot.modelData.icon

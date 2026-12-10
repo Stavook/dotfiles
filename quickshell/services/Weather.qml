@@ -2,9 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Current weather from Open-Meteo (no key). The location comes from the
-// public IP (ip-api.com), so each machine shows its own city. Refreshes every
-// 15 minutes; `ready` stays false while offline so the bar item hides.
 Singleton {
     id: root
 
@@ -33,7 +30,6 @@ Singleton {
         xhr.send();
     }
 
-    // WMO weather code -> [icon, description]
     function describe(code, day) {
         if (code === 0) return [day ? "" : "", "Clear"];
         if (code === 1 || code === 2) return [day ? "" : "", "Partly cloudy"];

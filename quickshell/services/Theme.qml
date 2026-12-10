@@ -3,10 +3,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Colors come from Aether (aether/custom/quickshell/colors.json renders to
-// ~/.cache/aether-quickshell-colors.json). The file is watched, so a new
-// Aether theme recolors the shell live. Nothing here hardcodes a palette:
-// until the file loads, everything falls back to neutral grays.
 Singleton {
     id: root
 
@@ -27,13 +23,11 @@ Singleton {
     readonly property color yellow: c.yellow ?? "gray"
     readonly property color blue: c.blue ?? "gray"
 
-    // Shared look.
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "lucide"
-    readonly property int fontSize: 18      // dropdowns and popups, same as the bar
-    readonly property int barFontSize: 18   // the bar, as in the old waybar
-    readonly property int barHeight: 25   // same as the old waybar
-    // Blocky look: square corners, solid borders, hard offset shadows.
+    readonly property int fontSize: 18
+    readonly property int barFontSize: 18
+    readonly property int barHeight: 25
     readonly property int radius: 0
     readonly property int border: 1
     readonly property int shadow: 3

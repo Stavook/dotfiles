@@ -5,7 +5,6 @@ import Quickshell.Networking
 import qs.services
 import qs.widgets
 
-// Connection status; click for a Wi-Fi list.
 BarButton {
     id: root
     readonly property var devices: Networking.devices.values

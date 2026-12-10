@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Thin line between groups of menu rows.
 Rectangle {
     Layout.fillWidth: true
     Layout.topMargin: 4

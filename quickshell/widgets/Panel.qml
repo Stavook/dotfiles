@@ -1,8 +1,6 @@
 import QtQuick
 import qs.services
 
-// The frame every window uses: square, a thin accent border and a small hard
-// shadow. Content goes inside; size comes from it.
 Item {
     id: panel
     property color accentColor: Theme.accent
@@ -15,7 +13,6 @@ Item {
     implicitWidth: frameWidth + Theme.shadow
     implicitHeight: frameHeight + Theme.shadow
 
-    // Hard shadow, offset down-right.
     Rectangle {
         x: Theme.shadow
         y: Theme.shadow

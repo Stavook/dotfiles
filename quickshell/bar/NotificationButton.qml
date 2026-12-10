@@ -4,8 +4,6 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Bell with the number of saved notifications. Click opens the list, right
-// click toggles do-not-disturb (orange while on).
 BarButton {
     id: root
     icon: Notifs.dnd ? "" : ""

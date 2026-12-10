@@ -3,8 +3,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Screen backlight through brightnessctl. `available` is false on machines
-// without a screen backlight (the desktop), so the bar item hides there.
 Singleton {
     id: root
     property bool available: false
@@ -21,7 +19,6 @@ Singleton {
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
-                // device,class,current,percent%,max
                 const parts = text.trim().split(",");
                 root.available = parts.length >= 4 && parts[1] === "backlight";
                 if (root.available) root.percent = parseInt(parts[3]);
