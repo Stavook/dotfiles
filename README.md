@@ -5,10 +5,6 @@
   iris.
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/desktop.png" alt="Desktop screenshot" width="100%">
-</p>
-
 ## Highlights
 
 - **One source of colors.** Pick a wallpaper in iris and the bar, launcher,
