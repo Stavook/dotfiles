@@ -190,4 +190,4 @@ if [ "${#BACKUPS[@]}" -gt 0 ]; then
 else
   echo "No backups were needed."
 fi
-echo "Done."
+echo "Done. Next: open Iris and apply a wallpaper, enable iris.theme.css in Vesktop, then log out and back in."
