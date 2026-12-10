@@ -7,6 +7,9 @@ Item {
     property real value: 0
     property bool navigable: true
     property bool kbFocus: false
+    property bool interactive: true
+    property color fill: Theme.accent
+    property color track: Theme.alpha(Theme.foreground, 0.12)
     readonly property int cells: 20
     signal moved(real value)
 
@@ -34,13 +37,13 @@ Item {
                 required property int index
                 width: (root.width - (root.cells - 1) * 2) / root.cells
                 height: root.height
-                color: index < Math.round(Math.min(1, root.value) * root.cells)
-                    ? Theme.accent : Theme.alpha(Theme.foreground, 0.12)
+                color: index < Math.round(Math.min(1, root.value) * root.cells) ? root.fill : root.track
             }
         }
     }
 
     MouseArea {
+        enabled: root.interactive
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onPressed: m => root.set(m.x / width)

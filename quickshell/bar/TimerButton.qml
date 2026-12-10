@@ -29,7 +29,7 @@ BarButton {
         }
 
         ColumnLayout {
-            width: 380
+            width: 460
             spacing: 2
 
             TextField {
@@ -63,27 +63,28 @@ BarButton {
                     implicitHeight: 32
                     color: lit ? Theme.alpha(tint, 0.9) : "transparent"
 
-                    Rectangle {
-                        visible: !row.t.done
-                        anchors.left: parent.left
-                        anchors.bottom: parent.bottom
-                        height: 2
-                        width: parent.width * Math.min(1, Math.max(0, row.progress))
-                        color: row.lit ? Theme.background : Theme.accent
-                    }
-
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 10
                         anchors.rightMargin: 10
+                        spacing: 10
                         Label {
                             text: row.t.label !== "" ? row.t.label : Timers.short(Math.round(row.t.duration / 1000))
                             color: row.lit ? Theme.background : row.tint
-                            Layout.fillWidth: true
+                            Layout.preferredWidth: 110
+                        }
+                        Slider {
+                            navigable: false
+                            interactive: false
+                            value: 1 - row.progress
+                            fill: row.lit ? Theme.background : row.t.paused ? Theme.muted : Theme.accent
+                            track: row.lit ? Theme.alpha(Theme.background, 0.25) : row.t.done ? Theme.alpha(Theme.red, 0.25) : Theme.alpha(Theme.foreground, 0.12)
                         }
                         Label {
                             text: row.t.done ? "done" : Timers.format(Timers.left(row.t))
                             color: row.lit ? Theme.background : row.tint
+                            horizontalAlignment: Text.AlignRight
+                            Layout.preferredWidth: 64
                         }
                     }
 
