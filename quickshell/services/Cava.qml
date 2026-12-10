@@ -1,0 +1,44 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+
+    readonly property int bars: 24
+    readonly property int range: 8
+    property int users: 0
+    property bool available: false
+    property var levels: Array(bars).fill(0)
+
+    function acquire() { users += 1 }
+    function release() {
+        users = Math.max(0, users - 1);
+        if (users === 0) levels = Array(bars).fill(0);
+    }
+
+    readonly property string config: [
+        "[general]", `bars = ${bars}`, "framerate = 40", "autosens = 1",
+        "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii",
+        `ascii_max_range = ${range}`, "bar_delimiter = 59", "frame_delimiter = 10",
+        "[smoothing]", "noise_reduction = 60"
+    ].join("\n")
+
+    Process {
+        running: true
+        command: ["sh", "-c", "command -v cava"]
+        onExited: code => root.available = code === 0
+    }
+
+    Process {
+        running: root.available && root.users > 0
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/quickshell-cava.conf\"; printf '%s\\n' \"$1\" > \"$f\"; exec cava -p \"$f\"", "sh", root.config]
+        stdout: SplitParser {
+            onRead: line => {
+                const v = line.split(";").filter(s => s !== "").map(Number);
+                if (v.length === root.bars) root.levels = v;
+            }
+        }
+    }
+}

@@ -36,7 +36,7 @@ PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
   kitty zsh fastfetch dolphin sddm
-  playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio
+  playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio cava
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
   upower git base-devel
