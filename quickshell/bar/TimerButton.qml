@@ -28,57 +28,7 @@ BarButton {
                 }
             }
 
-            Item {
-                id: presets
-                property bool navigable: true
-                property bool kbFocus: false
-                property int index: 0
-                readonly property var values: [...Timers.recent, ...Timers.presets]
-                function adjust(step) { index = (index + step + values.length) % values.length }
-                function activate() { Timers.add(values[index], "") }
-
-                Layout.fillWidth: true
-                Layout.topMargin: 6
-                implicitHeight: chips.implicitHeight
-
-                Flow {
-                    id: chips
-                    width: parent.width
-                    spacing: 4
-                    Repeater {
-                        model: presets.values
-                        delegate: Rectangle {
-                            id: chip
-                            required property int modelData
-                            required property int index
-                            readonly property bool lit: (presets.kbFocus && presets.index === index) || ma.containsMouse
-                            readonly property bool isRecent: index < Timers.recent.length
-                            implicitWidth: chipText.implicitWidth + 14
-                            implicitHeight: 28
-                            color: lit ? Theme.foreground : "transparent"
-                            border.width: Theme.border
-                            border.color: isRecent ? Theme.accent : Theme.alpha(Theme.foreground, 0.3)
-
-                            Label {
-                                id: chipText
-                                anchors.centerIn: parent
-                                text: Timers.short(chip.modelData)
-                                color: chip.lit ? Theme.background : chip.isRecent ? Theme.accent : Theme.foreground
-                            }
-
-                            MouseArea {
-                                id: ma
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: Timers.add(chip.modelData, "")
-                            }
-                        }
-                    }
-                }
-            }
-
-            Separator { visible: Timers.timers.length > 0; Layout.topMargin: 8 }
+            Separator { visible: Timers.timers.length > 0 }
 
             Repeater {
                 model: Timers.timers

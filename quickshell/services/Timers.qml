@@ -7,9 +7,7 @@ Singleton {
     id: root
 
     property var timers: []
-    property var recent: []
     property real now: Date.now()
-    readonly property var presets: [60, 300, 600, 900, 1500, 1800, 3600]
     readonly property string sound: "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
 
     readonly property var active: timers.filter(t => !t.done && !t.paused)
@@ -80,8 +78,6 @@ Singleton {
             done: false
         };
         timers = [...timers, t];
-        if (!presets.includes(seconds))
-            recent = [seconds, ...recent.filter(s => s !== seconds)].slice(0, 3);
         save();
     }
 
@@ -136,7 +132,7 @@ Singleton {
     }
 
     function save() {
-        store.setText(JSON.stringify({ timers: timers, recent: recent }));
+        store.setText(JSON.stringify({ timers: timers }));
     }
 
     Timer {
@@ -156,7 +152,6 @@ Singleton {
             try {
                 const d = JSON.parse(text());
                 root.timers = d.timers ?? [];
-                root.recent = d.recent ?? [];
                 Qt.callLater(root.tick);
             } catch (e) {}
         }
