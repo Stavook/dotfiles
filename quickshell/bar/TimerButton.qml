@@ -17,6 +17,7 @@ BarButton {
         onOpenChanged: {
             Timers.now = Date.now();
             Timers.stopAlarm();
+            Notifs.dismissApp("Timer");
             if (open) Qt.callLater(() => menu.showCursor = true);
         }
         keyHandler: e => {

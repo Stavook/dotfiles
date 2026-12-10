@@ -30,6 +30,10 @@ Singleton {
         store.setText(JSON.stringify(history));
     }
 
+    function dismissApp(app) {
+        for (const n of popups.filter(p => p.appName === app)) n.dismiss();
+    }
+
     function dismissPopup(n) {
         popups = popups.filter(p => p !== n);
     }
