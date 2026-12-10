@@ -53,6 +53,7 @@
 | `hypr/` | Hyprland (`hyprland.lua`, `hypridle.conf`) |
 | `quickshell/` | The shell: `bar/`, `notifications/`, `launcher/`, `lock/`, `polkit/`, `screensaver/`, `keybinds/`, shared `widgets/` and `services/`, helper `scripts/` |
 | `kitty/` | Terminal |
+| `keepassxc/` | KeePassXC defaults and its Zen browser connection |
 | `zsh/` | `.zshrc`, `.p10k.zsh` |
 | `fastfetch/` | System info config and ASCII logo |
 | `zen/chrome/` | Zen browser `userChrome` / `userContent` |
@@ -75,13 +76,15 @@ SUPER+F1 shows all of them. The shell ones:
 | SUPER+M | Sound |
 | SUPER+W | Network |
 | SUPER+T | Calendar |
+| SUPER+Y | Timers |
 | SUPER+D | Send files (LocalSend) |
+| SUPER+K | Passwords (KeePassXC) |
 | SUPER+L | Lock |
 | SUPER+SHIFT+A | Keep awake on / off |
 | SUPER+SHIFT+Z | Screensaver |
 
 Any menu also opens with `qs ipc call menu toggle <name>` (power, audio,
-network, notifications, calendar, weather, media).
+network, notifications, calendar, weather, media, timer).
 
 ## Sharing files
 
@@ -94,6 +97,19 @@ opens its port (53317) in ufw, only to home-network addresses (`LOCALSEND_NETS` 
 files land in `~/Downloads`. iris sets its colors (dark, seeded from the
 accent) and keeps Quick Save off, so every incoming transfer asks first. For a
 PIN on incoming transfers, set one in LocalSend's settings.
+
+## Passwords
+
+KeePassXC keeps every password in one encrypted file, and Syncthing copies
+that file between the computers and the phone (KeePassDX from F-Droid opens
+it there). Nothing goes through a password company's server. KeePassXC starts
+hidden in the tray at login and SUPER+K opens it; Zen fills logins through
+the KeePassXC-Browser extension, which talks to it over the link in
+`~/.mozilla/native-messaging-hosts`. `install.sh` sets its defaults once
+(browser connection on, lock after 10 idle minutes and on screen lock, clear
+copied passwords after 10 seconds, system colors so iris themes it) and never
+overwrites a setting you changed. If two devices edit before they sync,
+Syncthing keeps both copies; open the conflict file with Database > Merge.
 
 ## How theming works
 

@@ -40,7 +40,7 @@ PACMAN_PACKAGES=(
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
   upower git base-devel
-  syncthing
+  syncthing keepassxc
 )
 AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git yaru-icon-theme)
 
@@ -128,6 +128,14 @@ elif [ ! -f "$HOME/.config/iris/theme/colors.toml" ]; then
 fi
 
 link "$HOME/.config/iris/theme/vencord.theme.css" "$HOME/.config/vesktop/themes/iris.theme.css"
+
+echo "== keepassxc =="
+link "$DOTFILES_DIR/keepassxc/org.keepassxc.keepassxc_browser.json" "$HOME/.mozilla/native-messaging-hosts/org.keepassxc.keepassxc_browser.json"
+if pgrep -x keepassxc >/dev/null; then
+  echo "  keepassxc is running, quit it and re-run to apply its defaults"
+else
+  python3 "$DOTFILES_DIR/keepassxc/settings.py" "$HOME/.config/keepassxc/keepassxc.ini"
+fi
 
 echo "== localsend =="
 IRIS_HOOK_DEFERRED=1 "$DOTFILES_DIR/iris/localsend/post-apply.sh"
