@@ -91,9 +91,9 @@ if ! $LINKS_ONLY; then
     fi
   fi
 
-  if ! command -v herdr &>/dev/null; then
+  if ! command -v herdr-app &>/dev/null && [ ! -x "$HOME/.local/bin/herdr-app" ]; then
     echo "== herdr =="
-    curl -fsSL https://herdr.dev/install.sh | sh
+    curl -fsSL https://releases.herdr.dev/app/install.sh | sh
   fi
 fi
 
