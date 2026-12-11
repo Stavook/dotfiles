@@ -14,10 +14,7 @@ BarButton {
     readonly property string batteryIcon: charging ? "" : pct > 75 ? "" : pct > 50 ? "" : pct > 25 ? "" : ""
     readonly property string brightnessIcon: Brightness.percent > 66 ? "" : Brightness.percent > 33 ? "" : ""
 
-    icon: hasBattery ? batteryIcon : ""
-    text: hasBattery ? pct + "%" : ""
-    tint: hasBattery && bat.state === UPowerDeviceState.Charging ? Theme.accent
-        : hasBattery && pct <= 15 ? Theme.red : Theme.foreground
+    icon: ""
     onClicked: menu.toggle()
     onScrolled: s => { if (Brightness.available) Brightness.change(-s) }
 
