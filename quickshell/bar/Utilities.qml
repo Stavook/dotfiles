@@ -29,18 +29,6 @@ Island {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
             Tray { barWindow: root.barWindow }
-            BarButton {
-                visible: KeyboardLayout.label !== ""
-                text: KeyboardLayout.label
-                onClicked: KeyboardLayout.next()
-            }
-            NetworkButton {}
-            BarButton {
-                visible: Brightness.available
-                icon: Brightness.percent > 66 ? "" : Brightness.percent > 33 ? "" : ""
-                text: Brightness.percent + "%"
-                onScrolled: s => Brightness.change(-s)
-            }
             NotificationButton {}
             ShareButton {}
             WeatherButton {}

@@ -44,7 +44,7 @@ PanelWindow {
             Utilities { barWindow: bar }
             Island {
                 TimerButton {}
-                BatteryButton {}
+                SystemButton {}
                 AudioButton {}
                 PowerButton {}
             }

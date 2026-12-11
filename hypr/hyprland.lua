@@ -5,6 +5,13 @@ local isDesktop = hostname == "st4v-pc"
 
 local monitorMode = isDesktop and "2560x1080@75" or "preferred"
 
+local monitorScale = "auto"
+local scaleFile = io.open(os.getenv("HOME") .. "/.local/state/hypr/scale")
+if scaleFile then
+    monitorScale = tonumber(scaleFile:read("*l")) or "auto"
+    scaleFile:close()
+end
+
 local themeOk, theme = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/iris-colors.lua")
 local borders, shadowColor = {}, nil
 if themeOk then
@@ -19,7 +26,7 @@ hl.monitor({
     output   = "",
     mode     = monitorMode,
     position = "auto",
-    scale    = "auto",
+    scale    = monitorScale,
 })
 
 local terminal    = "kitty"
@@ -197,7 +204,7 @@ local qsMenu = function(name) return hl.dsp.exec_cmd("qs ipc call menu toggle " 
 hl.bind(mainMod .. " + X",     qsMenu("power"),         { description = "Shell: Power menu" })
 hl.bind(mainMod .. " + N",     qsMenu("notifications"), { description = "Shell: Notifications" })
 hl.bind(mainMod .. " + M",     qsMenu("audio"),         { description = "Shell: Sound" })
-hl.bind(mainMod .. " + W",     qsMenu("network"),       { description = "Shell: Network" })
+hl.bind(mainMod .. " + W",     qsMenu("system"),        { description = "Shell: System" })
 hl.bind(mainMod .. " + T",     qsMenu("calendar"),      { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Y",     qsMenu("timer"),         { description = "Shell: Timers" })
 hl.bind(mainMod .. " + D",     hl.dsp.exec_cmd("localsend"), { description = "Shell: Send files (LocalSend)" })
