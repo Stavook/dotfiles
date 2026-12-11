@@ -79,7 +79,7 @@ if ! $LINKS_ONLY; then
     rm -rf "$build"
     aur="yay"
   fi
-  "$aur" -Syu --needed --noconfirm "${AUR_PACKAGES[@]}"
+  "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
 
   if ! command -v iris &>/dev/null; then
     echo "== iris =="
