@@ -29,9 +29,9 @@ Island {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
             Tray { barWindow: root.barWindow }
+            WeatherButton {}
             NotificationButton {}
             ShareButton {}
-            WeatherButton {}
         }
     }
 }
