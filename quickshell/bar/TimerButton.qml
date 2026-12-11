@@ -5,7 +5,7 @@ import qs.widgets
 
 BarButton {
     id: root
-    icon: Timers.anyDone ? "" : ""
+    icon: ""
     text: Timers.next ? Timers.format(Timers.left(Timers.next)) : ""
     tint: Timers.anyDone ? Theme.red : Timers.next ? Theme.accent : Theme.foreground
     onClicked: menu.toggle()
