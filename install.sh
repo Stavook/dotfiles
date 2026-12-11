@@ -8,7 +8,7 @@ if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
 fi
 if [ -z "$DOTFILES_DIR" ] || [ ! -d "$DOTFILES_DIR/quickshell" ]; then
   target="$HOME/Projects/dotfiles"
-  command -v git &>/dev/null || sudo pacman -S --needed --noconfirm git
+  command -v git &>/dev/null || sudo pacman -Syu --needed --noconfirm git
   if [ -d "$target/.git" ]; then
     git -C "$target" pull --ff-only
   else
@@ -65,7 +65,7 @@ echo "Bootstrapping dotfiles from $DOTFILES_DIR"
 
 if ! $LINKS_ONLY; then
   echo "== packages =="
-  sudo pacman -S --needed --noconfirm "${PACMAN_PACKAGES[@]}"
+  sudo pacman -Syu --needed --noconfirm "${PACMAN_PACKAGES[@]}"
 
   aur=""
   for helper in paru yay; do
@@ -79,7 +79,7 @@ if ! $LINKS_ONLY; then
     rm -rf "$build"
     aur="yay"
   fi
-  "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+  "$aur" -Syu --needed --noconfirm "${AUR_PACKAGES[@]}"
 
   if ! command -v iris &>/dev/null; then
     echo "== iris =="
