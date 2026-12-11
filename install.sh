@@ -90,6 +90,11 @@ if ! $LINKS_ONLY; then
       echo "  could not clone iris (private repo: run gh auth login, then re-run)"
     fi
   fi
+
+  if ! command -v herdr &>/dev/null; then
+    echo "== herdr =="
+    curl -fsSL https://herdr.dev/install.sh | sh
+  fi
 fi
 
 echo "== app config directories =="
