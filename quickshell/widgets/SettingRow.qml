@@ -7,16 +7,32 @@ Rectangle {
     property string icon: ""
     property string text: ""
     property string value: ""
+    property string detail: ""
     property color tint: Theme.foreground
     property bool navigable: true
     property bool kbFocus: false
-    property bool stepper: false
-    property var step: null
+    property var options: []
+    property int current: -1
+    property real valueWidth: 0
+    property real detailWidth: 0
+    readonly property bool stepper: options.length > 0
     default property alias extra: extraRow.data
     readonly property bool lit: navigable && (kbFocus || rowMouse.containsMouse)
     readonly property color fg: lit ? Theme.background : tint
-    function activate() { if (step) step(1) }
-    function adjust(d) { if (step) step(d) }
+    readonly property color soft: lit ? Theme.background : Theme.dimFg
+    signal picked(int index)
+    signal adjusted(int step)
+
+    function pick(i) {
+        if (i >= 0 && i < options.length && i !== current) row.picked(i);
+    }
+    function adjust(d) {
+        if (stepper) pick(Math.max(0, Math.min(options.length - 1, current + d)));
+        else row.adjusted(d);
+    }
+    function activate() {
+        if (stepper) pick((current + 1) % options.length);
+    }
 
     Layout.fillWidth: true
     implicitHeight: 34
@@ -26,9 +42,30 @@ Rectangle {
         id: rowMouse
         anchors.fill: parent
         hoverEnabled: row.navigable
-        cursorShape: row.navigable ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: row.activate()
         onWheel: w => row.adjust(w.angleDelta.y > 0 ? 1 : -1)
+    }
+
+    component Arrow: Item {
+        id: arrow
+        property string glyph: ""
+        property int dir: 1
+        readonly property bool usable: dir < 0 ? row.current > 0 : row.current < row.options.length - 1
+        implicitWidth: 22
+        implicitHeight: row.height
+        Icon {
+            anchors.centerIn: parent
+            text: arrow.glyph
+            size: 14
+            color: row.lit ? Theme.background : arrowMouse.containsMouse && arrow.usable ? Theme.accent : Theme.muted
+            opacity: arrow.usable ? 1 : 0.35
+        }
+        MouseArea {
+            id: arrowMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: arrow.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: row.adjust(arrow.dir)
+        }
     }
 
     RowLayout {
@@ -37,15 +74,25 @@ Rectangle {
         anchors.rightMargin: 10
         spacing: 10
         Icon { text: row.icon; size: 18; color: row.fg; Layout.preferredWidth: 20 }
-        Label { text: row.text; color: row.fg; Layout.fillWidth: true }
-        RowLayout { id: extraRow; spacing: 6 }
-        Icon { visible: row.stepper; text: ""; size: 14; color: row.lit ? Theme.background : Theme.muted }
-        Label {
-            text: row.value
-            color: row.lit ? Theme.background : Theme.dimFg
-            horizontalAlignment: Text.AlignHCenter
-            Layout.preferredWidth: row.stepper ? 54 : implicitWidth
+        Label { visible: row.text !== ""; text: row.text; color: row.fg; Layout.fillWidth: true }
+        RowLayout { id: extraRow; visible: children.length > 0; spacing: 6; Layout.fillWidth: row.text === "" }
+        RowLayout {
+            spacing: 0
+            Arrow { visible: row.stepper; glyph: ""; dir: -1 }
+            Label {
+                text: row.value
+                color: row.stepper ? row.fg : row.soft
+                horizontalAlignment: row.stepper ? Text.AlignHCenter : Text.AlignRight
+                Layout.preferredWidth: row.valueWidth > 0 ? row.valueWidth : implicitWidth
+            }
+            Arrow { visible: row.stepper; glyph: ""; dir: 1 }
         }
-        Icon { visible: row.stepper; text: ""; size: 14; color: row.lit ? Theme.background : Theme.muted }
+        Label {
+            visible: row.detailWidth > 0
+            text: row.detail
+            color: row.soft
+            horizontalAlignment: Text.AlignRight
+            Layout.preferredWidth: row.detailWidth
+        }
     }
 }

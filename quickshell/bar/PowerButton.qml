@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
-import Quickshell.Services.UPower
 import qs.services
 import qs.widgets
 
@@ -13,33 +11,9 @@ BarButton {
     Layout.rightMargin: 0
     onClicked: menu.toggle()
 
-    readonly property var bat: UPower.displayDevice
-    readonly property bool hasBattery: bat.isLaptopBattery && bat.isPresent
-    readonly property bool charging: bat.state === UPowerDeviceState.Charging || bat.state === UPowerDeviceState.FullyCharged
-    property bool hasTlp: false
-    property string profile: ""
-
     function run(cmd) {
         menu.open = false;
         Quickshell.execDetached(cmd);
-    }
-
-    function setProfile(name, gpu) {
-        profile = name;
-        profileStore.setText(name);
-        Quickshell.execDetached(["sh", "-c", `pkexec tlp ${name} && echo ${gpu} > "$HOME/.cache/gpu-mode"`]);
-    }
-
-    Process {
-        command: ["sh", "-c", "command -v tlp"]
-        running: true
-        onExited: code => root.hasTlp = code === 0
-    }
-    FileView {
-        id: profileStore
-        path: Quickshell.env("HOME") + "/.cache/tlp-profile"
-        printErrors: false
-        onLoaded: root.profile = text().trim()
     }
 
     Dropdown {
@@ -74,20 +48,6 @@ BarButton {
                 onClicked: Awake.toggle()
             }
             MenuRow { id: saver; icon: ""; text: "Screensaver"; onClicked: { menu.open = false; Quickshell.execDetached(["qs", "ipc", "call", "screensaver", "start"]); } }
-
-            Separator { visible: root.hasTlp }
-            Heading {
-                visible: root.hasBattery
-                text: {
-                    const t = root.charging ? root.bat.timeToFull : root.bat.timeToEmpty;
-                    if (!t) return root.charging ? "charging" : "on battery";
-                    const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
-                    return `${h}h ${m}m ${root.charging ? "to full" : "left"}`;
-                }
-            }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Performance"; selected: root.profile === "performance"; onClicked: root.setProfile("performance", "nvidia") }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Balanced"; selected: root.profile === "balanced"; onClicked: root.setProfile("balanced", "nvidia") }
-            MenuRow { visible: root.hasTlp; icon: ""; text: "Power saver"; selected: root.profile === "power-saver"; onClicked: root.setProfile("power-saver", "radeon") }
         }
     }
 }
