@@ -11,8 +11,15 @@ BarButton {
     readonly property bool hasBattery: bat.isLaptopBattery && bat.isPresent
     readonly property bool charging: bat.state === UPowerDeviceState.Charging || bat.state === UPowerDeviceState.FullyCharged
     readonly property int pct: Math.round(bat.percentage * 100)
+    readonly property bool low: pct <= 15 && !charging
     readonly property string batteryIcon: charging ? "" : pct > 75 ? "" : pct > 50 ? "" : pct > 25 ? "" : ""
     readonly property string brightnessIcon: Brightness.percent > 66 ? "" : Brightness.percent > 33 ? "" : ""
+    readonly property string batteryTime: {
+        const t = charging ? bat.timeToFull : bat.timeToEmpty;
+        if (!t) return charging ? "charging" : "";
+        const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+        return `${h}h ${m}m ${charging ? "to full" : "left"}`;
+    }
 
     icon: ""
     onClicked: menu.toggle()
@@ -26,66 +33,52 @@ BarButton {
 
         ColumnLayout {
             width: Theme.menuWidth
-            spacing: 6
+            spacing: 0
 
-            RowLayout {
+            SettingRow {
+                id: brightRow
                 visible: Brightness.available
-                Layout.fillWidth: true
-                spacing: 10
-                Icon { text: root.brightnessIcon; size: Theme.barFontSize; Layout.preferredWidth: 28 }
+                icon: root.brightnessIcon
+                text: "Brightness"
+                value: Brightness.percent + "%"
+                step: d => Brightness.set(Brightness.percent / 100 + d * 0.05)
                 Slider {
                     value: Brightness.percent / 100
+                    cells: 10
+                    navigable: false
+                    implicitWidth: 110
+                    implicitHeight: 14
+                    Layout.fillWidth: false
+                    fill: brightRow.lit ? Theme.background : Theme.accent
+                    track: brightRow.lit ? Theme.alpha(Theme.background, 0.3) : Theme.alpha(Theme.foreground, 0.12)
                     onMoved: v => Brightness.set(v)
                 }
-                Label { text: Brightness.percent + "%"; color: Theme.dimFg; Layout.preferredWidth: 54 }
             }
-
-            RowLayout {
+            SettingRow {
                 visible: root.hasBattery
-                Layout.fillWidth: true
-                spacing: 10
-                Icon {
-                    text: root.batteryIcon
-                    size: Theme.barFontSize
-                    color: root.charging ? Theme.accent : Theme.foreground
-                    Layout.preferredWidth: 28
-                }
-                Slider {
-                    value: root.pct / 100
-                    interactive: false
-                    navigable: false
-                    fill: root.pct <= 15 && !root.charging ? Theme.red : Theme.accent
-                }
-                Label { text: root.pct + "%"; color: Theme.dimFg; Layout.preferredWidth: 54 }
+                navigable: false
+                icon: root.batteryIcon
+                text: "Battery"
+                tint: root.low ? Theme.red : Theme.foreground
+                value: root.pct + "%" + (root.batteryTime ? "  " + root.batteryTime : "")
             }
-
-            Separator { visible: Brightness.available || root.hasBattery }
-
-            RowLayout {
+            SettingRow {
                 visible: KeyboardLayout.layouts.length > 1
-                Layout.fillWidth: true
-                spacing: 10
-                Icon { text: ""; size: Theme.barFontSize; Layout.preferredWidth: 28 }
-                Choice {
-                    options: KeyboardLayout.layouts
-                    current: KeyboardLayout.index
-                    onPicked: i => KeyboardLayout.select(i)
-                }
+                icon: ""
+                text: "Layout"
+                stepper: true
+                value: KeyboardLayout.label
+                step: d => KeyboardLayout.select((KeyboardLayout.index + d + KeyboardLayout.layouts.length) % KeyboardLayout.layouts.length)
             }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 10
-                Icon { text: ""; size: Theme.barFontSize; Layout.preferredWidth: 28 }
-                Choice {
-                    options: DisplayScale.labels
-                    current: DisplayScale.index
-                    onPicked: i => DisplayScale.set(i)
-                }
+            SettingRow {
+                icon: ""
+                text: "Scale"
+                stepper: true
+                value: DisplayScale.labels[DisplayScale.index]
+                step: d => DisplayScale.set(Math.max(0, Math.min(DisplayScale.presets.length - 1, DisplayScale.index + d)))
             }
 
             Separator {}
-
             NetworkList { scanning: menu.open }
         }
     }

@@ -10,7 +10,7 @@ Item {
     property bool interactive: true
     property color fill: Theme.accent
     property color track: Theme.alpha(Theme.foreground, 0.12)
-    readonly property int cells: 20
+    property int cells: 20
     signal moved(real value)
 
     Layout.fillWidth: true

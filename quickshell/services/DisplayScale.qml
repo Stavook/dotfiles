@@ -7,7 +7,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
     readonly property var presets: [1, 1.25, 1.5, 1.75, 2]
-    readonly property var labels: presets.map(p => Math.round(p * 100) + "%")
+    readonly property var labels: presets.map(p => p + "x")
     property real current: 1
     readonly property int index: {
         let best = 0;
