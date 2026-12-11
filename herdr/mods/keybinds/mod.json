@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "overlay": { "width": 640, "height": 560 },
+  "palette": [
+    { "title": "Keybinds", "command": "mod.open", "args": { "name": "keybinds" }, "words": "keys shortcuts cheat sheet help" }
+  ]
+}

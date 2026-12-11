@@ -158,6 +158,10 @@ fi
 echo "== localsend =="
 IRIS_HOOK_DEFERRED=1 "$DOTFILES_DIR/iris/localsend/post-apply.sh"
 
+echo "== herdr =="
+link "$DOTFILES_DIR/herdr/settings.json" "$HOME/.config/herdr-app/settings.json"
+link "$DOTFILES_DIR/herdr/mods/keybinds" "$HOME/.config/herdr-app/mods/keybinds"
+
 echo "== zsh =="
 link "$DOTFILES_DIR/zsh/.zshrc"    "$HOME/.zshrc"
 link "$DOTFILES_DIR/zsh/.p10k.zsh" "$HOME/.p10k.zsh"
