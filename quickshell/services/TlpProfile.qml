@@ -4,8 +4,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 
-// Power profiles through tlp-pd's power-profiles D-Bus API: no password prompt,
-// and the state is TLP's own, so it follows automatic AC/battery switches.
 Singleton {
     id: root
     readonly property var labels: ["Power saver", "Balanced", "Performance"]
@@ -19,7 +17,6 @@ Singleton {
         apply.restart();
     }
 
-    // every switch runs a full tlp apply, so wait until the arrows stop
     Timer {
         id: apply
         interval: 700

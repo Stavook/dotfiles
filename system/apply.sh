@@ -146,7 +146,6 @@ if $HYBRID_GPU; then
         run udevadm trigger --subsystem-match=drm
         run udevadm trigger --action=add --subsystem-match=pci --attr-match=vendor=0x10de
     fi
-    # the login screen's Xorg only uses the iGPU, so it doesn't hold the dGPU awake after login
     put "Section \"ServerFlags\"
     Option \"AutoAddGPU\" \"off\"
 EndSection
