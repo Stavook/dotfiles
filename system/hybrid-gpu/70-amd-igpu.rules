@@ -1,0 +1,2 @@
+# /dev/dri/amd-igpu, so Hyprland can be pinned to the iGPU (by-path names have colons AQ_DRM_DEVICES can't take)
+SUBSYSTEM=="drm", KERNEL=="card*", DRIVERS=="amdgpu", SYMLINK+="dri/amd-igpu"

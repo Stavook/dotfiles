@@ -5,6 +5,15 @@ local isDesktop = hostname == "st4v-pc"
 
 local monitorMode = isDesktop and "2560x1080@75" or "preferred"
 
+-- laptop: run Hyprland on the AMD iGPU only so the NVIDIA dGPU can power off
+-- (HDMI is wired to the dGPU, so external monitors don't work while this is set;
+-- the link comes from system/hybrid-gpu/70-amd-igpu.rules)
+local igpuLink = io.open("/dev/dri/amd-igpu")
+if not isDesktop and igpuLink then
+    igpuLink:close()
+    hl.env("AQ_DRM_DEVICES", "/dev/dri/amd-igpu")
+end
+
 local monitorScale = "auto"
 local scaleFile = io.open(os.getenv("HOME") .. "/.local/state/hypr/scale")
 if scaleFile then

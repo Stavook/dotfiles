@@ -124,10 +124,40 @@ fi
 
 echo "== TLP (laptop) =="
 if command -v tlp &>/dev/null; then
-    put "$(cat "$DIR/../tlp/01-battery.conf")" /etc/tlp.d/01-battery.conf && run tlp start || true
+    pacman -Q tlp-pd &>/dev/null || run pacman -S --needed --noconfirm tlp-pd
+    tlp_changed=false
+    put "$(cat "$DIR/../tlp/01-profiles.conf")" /etc/tlp.d/01-profiles.conf && tlp_changed=true
+    if [ -f /etc/tlp.d/01-battery.conf ]; then run rm /etc/tlp.d/01-battery.conf; tlp_changed=true; fi
     systemctl is-enabled tlp &>/dev/null || run systemctl enable --now tlp
+    systemctl is-enabled tlp-pd &>/dev/null || run systemctl enable --now tlp-pd
+    $tlp_changed && run tlp start
 else
     echo "  tlp not installed, skipped"
+fi
+
+echo "== hybrid GPU (dGPU power-off) =="
+if $HYBRID_GPU; then
+    put "$(cat "$DIR/hybrid-gpu/nvidia-pm.conf")" /etc/modprobe.d/nvidia-pm.conf && run mkinitcpio -P || true
+    udev_changed=false
+    put "$(cat "$DIR/hybrid-gpu/80-nvidia-pm.rules")" /etc/udev/rules.d/80-nvidia-pm.rules && udev_changed=true
+    put "$(cat "$DIR/hybrid-gpu/70-amd-igpu.rules")" /etc/udev/rules.d/70-amd-igpu.rules && udev_changed=true
+    if $udev_changed; then
+        run udevadm control --reload
+        run udevadm trigger --subsystem-match=drm
+        run udevadm trigger --action=add --subsystem-match=pci --attr-match=vendor=0x10de
+    fi
+    # the login screen's Xorg only uses the iGPU, so it doesn't hold the dGPU awake after login
+    put "Section \"ServerFlags\"
+    Option \"AutoAddGPU\" \"off\"
+EndSection
+
+Section \"Device\"
+    Identifier \"iGPU\"
+    Driver \"amdgpu\"
+    BusID \"$IGPU_BUSID\"
+EndSection" /etc/X11/xorg.conf.d/10-igpu-only.conf || true
+else
+    echo "  not a hybrid GPU host, skipped"
 fi
 
 echo ""

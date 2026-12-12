@@ -64,11 +64,10 @@ BarButton {
                 icon: root.brightnessIcon
                 value: Brightness.percent + "%"
                 valueWidth: pctMetrics.advanceWidth
-                detailWidth: timeMetrics.advanceWidth
                 onAdjusted: d => Brightness.set(Brightness.percent / 100 + d * 0.05)
                 Slider {
                     value: Brightness.percent / 100
-                    cells: 10
+                    cells: 15
                     navigable: false
                     implicitHeight: 14
                     fill: brightRow.lit ? Theme.background : Theme.accent
