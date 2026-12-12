@@ -12,7 +12,7 @@ Singleton {
     readonly property var values: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
     property bool available: false
     property int pending: -1
-    readonly property int index: pending >= 0 ? pending : values.indexOf(PowerProfiles.profile)
+    readonly property int index: pending >= 0 ? pending : available ? values.indexOf(PowerProfiles.profile) : -1
 
     function set(i) {
         root.pending = i;
