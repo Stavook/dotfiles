@@ -103,9 +103,6 @@ BarButton {
                 valueWidth: stepMetrics.advanceWidth
                 onPicked: i => TlpProfile.set(i)
             }
-
-            Separator {}
-            NetworkList { scanning: menu.open }
         }
     }
 }
