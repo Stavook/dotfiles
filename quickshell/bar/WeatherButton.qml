@@ -15,17 +15,30 @@ BarButton {
         anchorItem: root
         name: "weather"
         onOpenChanged: if (open) Weather.refresh()
-        RowLayout {
+        ColumnLayout {
             width: Theme.menuWidth
-            spacing: 16
-            Icon { text: Weather.icon; size: 52; color: Theme.accent }
-            ColumnLayout {
+            spacing: 0
+
+            MenuHeader {
+                icon: Weather.icon
+                title: Weather.desc
+                Label { text: Weather.temp + "°"; font.pixelSize: Theme.titleSize; font.bold: true }
+            }
+            Separator { Layout.topMargin: 10 }
+            GridLayout {
                 Layout.fillWidth: true
-                spacing: 2
-                Label { text: Weather.city; font.bold: true; Layout.fillWidth: true }
-                Label { text: `${Weather.desc}, ${Weather.temp}°`; color: Theme.dimFg; Layout.fillWidth: true }
-                Label { text: `Feels like ${Weather.feels}°  ·  ${Weather.high}° / ${Weather.low}°`; color: Theme.muted; font.pixelSize: Theme.fontSize - 2; Layout.fillWidth: true }
-                Label { text: `Humidity ${Weather.humidity}%  ·  Wind ${Weather.wind} km/h`; color: Theme.muted; font.pixelSize: Theme.fontSize - 2; Layout.fillWidth: true }
+                columns: 2
+                columnSpacing: 0
+                rowSpacing: 0
+                Stat { Layout.columnSpan: 2; key: "loc"; value: Weather.city }
+                Stat { key: "high"; value: Weather.high + "°" }
+                Stat { key: "low"; value: Weather.low + "°" }
+                Stat { key: "feel"; value: Weather.feels + "°" }
+                Stat { key: "hum"; value: Weather.humidity + "%" }
+                Stat { key: "wind"; value: Weather.wind + " km/h " + Weather.windDir }
+                Stat { key: "rain"; value: Weather.rain + "%" }
+                Stat { key: "rise"; value: Weather.sunrise }
+                Stat { key: "set"; value: Weather.sunset }
             }
         }
     }

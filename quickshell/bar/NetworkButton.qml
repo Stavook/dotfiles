@@ -52,12 +52,10 @@ BarButton {
             width: Theme.menuWidth
             spacing: 0
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 0
-                Icon { text: root.wiredKind ? "" : root.wifi ? "" : ""; size: Theme.titleSize; Layout.leftMargin: 10; Layout.preferredWidth: 20 }
-                Title { Layout.leftMargin: 8; text: !root.netOn ? "off" : root.connection !== "" ? root.connection : "offline" }
-                Toggle { checked: root.netOn; onToggled: c => root.setEnabled(c); Layout.rightMargin: 12 }
+            MenuHeader {
+                icon: root.wiredKind ? "" : root.wifi ? "" : ""
+                title: !root.netOn ? "off" : root.connection !== "" ? root.connection : "offline"
+                Toggle { checked: root.netOn; onToggled: c => root.setEnabled(c) }
             }
             Separator { Layout.topMargin: 10 }
             GridLayout {
