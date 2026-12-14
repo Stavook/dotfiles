@@ -30,6 +30,7 @@ Island {
             spacing: 0
             Tray { barWindow: root.barWindow }
             WeatherButton {}
+            NetworkButton {}
             NotificationButton {}
             ShareButton {}
         }

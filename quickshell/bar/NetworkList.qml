@@ -18,7 +18,7 @@ ColumnLayout {
 
     MenuRow {
         visible: root.wired !== null
-        icon: ""
+        icon: ""
         text: root.wired?.name ?? ""
         detail: "Wired"
         selected: true

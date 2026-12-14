@@ -27,6 +27,9 @@ Singleton {
     readonly property string iconFont: "lucide"
     readonly property int fontSize: 18
     readonly property int barFontSize: 18
+    readonly property int titleSize: 18
+    readonly property int textSize: 16
+    readonly property int labelSize: 16
     readonly property int barHeight: 25
     readonly property int menuWidth: 340
     readonly property int radius: 0

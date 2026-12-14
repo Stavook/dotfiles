@@ -213,6 +213,7 @@ hl.bind(mainMod .. " + M",     qsMenu("audio"),         { description = "Shell: 
 hl.bind(mainMod .. " + W",     qsMenu("system"),        { description = "Shell: System" })
 hl.bind(mainMod .. " + T",     qsMenu("calendar"),      { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Y",     qsMenu("timer"),         { description = "Shell: Timers" })
+hl.bind(mainMod .. " + I",     qsMenu("network"),       { description = "Shell: Network" })
 hl.bind(mainMod .. " + D",     hl.dsp.exec_cmd("localsend"), { description = "Shell: Send files (LocalSend)" })
 hl.bind(mainMod .. " + F1",    hl.dsp.exec_cmd("qs ipc call keybinds toggle"), { description = "Shell: Keybinds" })
 hl.bind(mainMod .. " + L",     hl.dsp.exec_cmd("loginctl lock-session"),        { description = "Shell: Lock" })
