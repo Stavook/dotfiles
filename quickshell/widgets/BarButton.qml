@@ -17,6 +17,7 @@ Item {
     property bool kbFocus: false
     function activate() { btn.clicked({ button: Qt.LeftButton }) }
     readonly property bool lit: inMenu && (kbFocus || hovered)
+    readonly property bool menuOpen: !inMenu && Menus.current !== null && Menus.current.anchorItem === btn
     signal clicked(var mouse)
     signal scrolled(int step)
 
@@ -28,6 +29,15 @@ Item {
         visible: btn.inMenu
         anchors.fill: parent
         color: btn.lit ? Theme.foreground : btn.active ? Theme.accent : "transparent"
+    }
+
+    Rectangle {
+        visible: btn.menuOpen
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 10
+        height: 2
+        color: Theme.accent
     }
 
     Row {
