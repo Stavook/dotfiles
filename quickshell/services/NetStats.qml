@@ -45,7 +45,11 @@ Singleton {
         return (b / 1048576).toFixed(b < 10485760 ? 2 : 1) + " MB/s";
     }
 
-    onActiveChanged: if (active) infoProc.running = true
+    onActiveChanged: {
+        retry.stop();
+        pingProc.running = active;
+        if (active) infoProc.running = true;
+    }
     onIfaceChanged: if (active && iface !== "") infoProc.running = true
 
     Process {
@@ -75,7 +79,6 @@ Singleton {
 
     Process {
         id: pingProc
-        running: root.active
         command: ["ping", "-O", "-n", "-i", "2", "-W", "2", "1.1.1.1"]
         stdout: SplitParser {
             onRead: line => {
