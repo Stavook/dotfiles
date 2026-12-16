@@ -8,7 +8,10 @@ Rectangle {
     property alias echo: input.echoMode
     property alias text: input.text
     property alias input: input
+    property bool revealable: false
+    property bool revealed: false
     signal accepted(string text)
+    signal revealToggled()
     property bool navigable: true
     property bool kbFocus: false
 
@@ -24,7 +27,7 @@ Rectangle {
         id: input
         anchors.fill: parent
         anchors.leftMargin: 12
-        anchors.rightMargin: 12
+        anchors.rightMargin: root.revealable ? 42 : 12
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.foreground
         selectionColor: Theme.accent
@@ -43,6 +46,32 @@ Rectangle {
             text: root.placeholder
             color: Theme.muted
             font: input.font
+        }
+    }
+
+    Item {
+        id: eye
+        property bool navigable: true
+        property bool kbFocus: false
+        function activate() { root.revealToggled() }
+
+        visible: root.revealable
+        anchors.right: parent.right
+        width: 42
+        height: parent.height
+
+        Icon {
+            anchors.centerIn: parent
+            text: root.revealed ? "\uf070" : "\uf06e"
+            color: eye.kbFocus || eyeArea.containsMouse ? Theme.accent : Theme.muted
+        }
+
+        MouseArea {
+            id: eyeArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.revealToggled()
         }
     }
 }

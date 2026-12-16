@@ -11,17 +11,41 @@ ColumnLayout {
     property bool active: false
     property var device: null
     readonly property var current: device ? device.networks.values.find(n => n.connected) ?? null : null
-    readonly property var others: device
-        ? device.networks.values.filter(n => !n.connected && n.name !== "")
-            .sort((a, b) => b.signalStrength - a.signalStrength).slice(0, 8)
-        : []
+    readonly property var available: device ? device.networks.values.filter(n => !n.connected && n.name !== "") : []
+    readonly property var others: askKey !== ""
+        ? frozenKeys.map(k => available.find(n => keyOf(n) === k)).filter(n => n)
+        : available.slice().sort((a, b) => b.signalStrength - a.signalStrength).slice(0, 8)
+    property string askKey: ""
+    property var frozenKeys: []
+    property string draft: ""
+    property bool revealed: false
     property var info: ({})
 
     Layout.fillWidth: true
     spacing: 0
 
-    onActiveChanged: if (device) device.scannerEnabled = active
+    onActiveChanged: {
+        if (device) device.scannerEnabled = active;
+        if (!active) stopAsking();
+    }
     onCurrentChanged: if (active) infoProc.running = true
+
+    function keyOf(n) { return n.security + ":" + n.name }
+
+    function ask(n) {
+        const key = keyOf(n);
+        const keys = others.map(keyOf);
+        draft = "";
+        revealed = false;
+        frozenKeys = keys.includes(key) ? keys : keys.concat([key]);
+        askKey = key;
+    }
+
+    function stopAsking() {
+        askKey = "";
+        draft = "";
+        revealed = false;
+    }
 
     function strengthIcon(s) {
         return s > 0.66 ? "" : s > 0.33 ? "" : "";
@@ -69,11 +93,11 @@ ColumnLayout {
     Separator { visible: root.current !== null && root.others.length > 0; Layout.topMargin: 6 }
 
     Repeater {
-        model: root.others
+        model: ScriptModel { values: root.others }
         delegate: ColumnLayout {
             id: net
             required property var modelData
-            property bool asking: false
+            readonly property bool asking: root.askKey !== "" && root.askKey === root.keyOf(modelData)
             property bool usedPsk: false
             property string error: ""
             readonly property bool secured: modelData.security !== WifiSecurityType.Open
@@ -87,7 +111,7 @@ ColumnLayout {
                     usedPsk = false;
                     modelData.connect();
                 } else {
-                    asking = !asking;
+                    asking ? root.stopAsking() : root.ask(modelData);
                 }
             }
 
@@ -99,7 +123,8 @@ ColumnLayout {
                         net.usedPsk = false;
                     }
                     net.error = reason === ConnectionFailReason.NoSecrets ? "wrong password" : "failed";
-                    net.asking = net.secured && reason === ConnectionFailReason.NoSecrets;
+                    if (net.secured && reason === ConnectionFailReason.NoSecrets && root.active && root.askKey === "")
+                        root.ask(net.modelData);
                 }
             }
 
@@ -151,12 +176,23 @@ ColumnLayout {
                 Layout.topMargin: 4
                 Layout.bottomMargin: 6
                 placeholder: "Password"
-                echo: TextInput.Password
+                revealable: true
+                revealed: root.revealed
+                echo: root.revealed ? TextInput.Normal : TextInput.Password
+                onRevealToggled: root.revealed = !root.revealed
+                onTextChanged: if (net.asking) root.draft = text
+                onVisibleChanged: if (visible) text = root.draft
+                Component.onCompleted: if (net.asking) {
+                    text = root.draft;
+                    input.forceActiveFocus();
+                }
+                Keys.onReturnPressed: e => e.accepted = true
+                Keys.onEnterPressed: e => e.accepted = true
                 onAccepted: t => {
                     if (t === "") return;
                     net.error = "";
                     net.usedPsk = true;
-                    net.asking = false;
+                    root.stopAsking();
                     net.modelData.connectWithPsk(t);
                 }
             }
