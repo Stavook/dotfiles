@@ -35,7 +35,7 @@ Singleton {
 
     Process {
         running: root.available && root.users > 0
-        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/quickshell-cava.conf\"; printf '%s\\n' \"$1\" > \"$f\"; exec cava -p \"$f\"", "sh", root.config]
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/quickshell-cava.conf\"; printf '%s\\n' \"$1\" > \"$f\"; PULSE_LATENCY_MSEC=30 exec cava -p \"$f\"", "sh", root.config]
         stdout: SplitParser {
             onRead: line => {
                 const v = line.split(";").filter(s => s !== "").map(Number);
