@@ -21,6 +21,7 @@ Singleton {
 
     readonly property string config: [
         "[general]", `bars = ${bars}`, "framerate = 60", "autosens = 1",
+        "[input]", "method = pulse", "source = auto",
         "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii",
         `ascii_max_range = ${range * steps}`, "bar_delimiter = 59", "frame_delimiter = 10",
         "[smoothing]", "noise_reduction = 70"
