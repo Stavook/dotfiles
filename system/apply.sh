@@ -127,8 +127,11 @@ if command -v tlp &>/dev/null; then
     pacman -Q tlp-pd &>/dev/null || run pacman -S --needed --noconfirm tlp-pd
     tlp_changed=false
     put "$(cat "$DIR/../tlp/01-profiles.conf")" /etc/tlp.d/01-profiles.conf && tlp_changed=true
-    if [ -n "$TLP_PM_DENYLIST" ]; then
-        put "RUNTIME_PM_DENYLIST=\"$TLP_PM_DENYLIST\"" /etc/tlp.d/50-ethernet-awake.conf && tlp_changed=true
+    if [ -n "$TLP_PM_DISABLE" ]; then
+        put "RUNTIME_PM_DISABLE=\"$TLP_PM_DISABLE\"" /etc/tlp.d/50-ethernet-awake.conf && tlp_changed=true
+    elif [ -f /etc/tlp.d/50-ethernet-awake.conf ]; then
+        run rm /etc/tlp.d/50-ethernet-awake.conf
+        tlp_changed=true
     fi
     if [ -f /etc/tlp.d/01-battery.conf ]; then run rm /etc/tlp.d/01-battery.conf; tlp_changed=true; fi
     systemctl is-enabled tlp &>/dev/null || run systemctl enable --now tlp
