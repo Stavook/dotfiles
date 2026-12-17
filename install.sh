@@ -81,11 +81,9 @@ if ! $LINKS_ONLY; then
   fi
   "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
 
-  if ! command -v iris &>/dev/null; then
-    echo "== iris =="
-    curl -fsSL https://raw.githubusercontent.com/Stavook/iris/main/install.sh | bash ||
-      echo "  could not install iris, re-run to try again"
-  fi
+  echo "== iris =="
+  curl -fsSL https://raw.githubusercontent.com/Stavook/iris/main/install.sh | bash ||
+    echo "  could not install or update iris, re-run to try again"
 
   if ! command -v herdr-app &>/dev/null && [ ! -x "$HOME/.local/bin/herdr-app" ]; then
     echo "== herdr =="
