@@ -128,6 +128,15 @@ if command -v kwriteconfig6 &>/dev/null; then
   echo "  set kdeglobals icon theme and fonts"
 fi
 
+echo "== qt6ct =="
+if [ -e "$HOME/.config/qt6ct/qt6ct.conf" ]; then
+  echo "  already exists: $HOME/.config/qt6ct/qt6ct.conf"
+else
+  mkdir -p "$HOME/.config/qt6ct"
+  sed "s/@ICON@/Papirus-Dark/" "$DOTFILES_DIR/qt6ct/qt6ct.conf" > "$HOME/.config/qt6ct/qt6ct.conf"
+  echo "  created: $HOME/.config/qt6ct/qt6ct.conf"
+fi
+
 echo "== iris (colors for quickshell/kitty/hyprland/herdr/dolphin/zen/vesktop) =="
 link "$DOTFILES_DIR/iris" "$HOME/.config/iris/templates"
 
@@ -143,8 +152,6 @@ elif [ ! -f "$HOME/.config/iris/theme/colors.toml" ]; then
   echo "  no theme applied yet -- open Iris and apply a wallpaper"
 fi
 
-link "$HOME/.config/iris/theme/vencord.theme.css" "$HOME/.config/vesktop/themes/iris.theme.css"
-
 echo "== keepassxc =="
 link "$DOTFILES_DIR/keepassxc/org.keepassxc.keepassxc_browser.json" "$HOME/.mozilla/native-messaging-hosts/org.keepassxc.keepassxc_browser.json"
 if pgrep -x keepassxc >/dev/null; then
@@ -154,7 +161,7 @@ else
 fi
 
 echo "== localsend =="
-IRIS_HOOK_DEFERRED=1 "$DOTFILES_DIR/iris/localsend/post-apply.sh"
+"$DOTFILES_DIR/localsend/setup.sh"
 
 echo "== herdr =="
 link "$DOTFILES_DIR/herdr/settings.json" "$HOME/.config/herdr-app/settings.json"
@@ -189,6 +196,14 @@ else
       link "$DOTFILES_DIR/zen/chrome" "$zen_profile_dir/chrome"
     fi
   fi
+fi
+
+iris_bin="$(command -v iris || echo "$HOME/.local/bin/iris")"
+if [ -x "$iris_bin" ] && [ ! -f "$HOME/.config/iris/apps.json" ]; then
+  echo "== iris apps =="
+  for app in kitty gtk3 gtk4 herdr hyprland-lua icon-theme kde-colors localsend qt6ct zen vencord; do
+    "$iris_bin" enable "$app" || true
+  done
 fi
 
 if ! $LINKS_ONLY; then

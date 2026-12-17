@@ -18,16 +18,6 @@ if scaleFile then
     scaleFile:close()
 end
 
-local themeOk, theme = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/iris-colors.lua")
-local borders, shadowColor = {}, nil
-if themeOk then
-    borders = {
-        active_border   = "rgba(" .. theme.accent .. "b3)",
-        inactive_border = "rgba(" .. theme.muted .. "aa)",
-    }
-    shadowColor = "rgba(" .. theme.shadow .. "ee)"
-end
-
 hl.monitor({
     output   = "",
     mode     = monitorMode,
@@ -62,8 +52,6 @@ hl.config({
 
         border_size = 1,
 
-        col = borders,
-
         resize_on_border = false,
 
         allow_tearing = false,
@@ -82,7 +70,6 @@ hl.config({
             range        = 1,
             sharp        = true,
             offset       = { 2, 2 },
-            color        = shadowColor,
         },
 
         blur = {
@@ -286,3 +273,6 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+-- iris start
+dofile("/home/st4v/.config/iris/theme/hyprland-lua-iris.lua")
+-- iris end

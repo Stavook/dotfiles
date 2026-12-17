@@ -1,13 +1,6 @@
 #!/usr/bin/env bash
-if [ -z "$IRIS_HOOK_DEFERRED" ]; then
-    IRIS_HOOK_DEFERRED=1 setsid "$0" >/dev/null 2>&1 </dev/null &
-    exit 0
-fi
-
 command -v localsend >/dev/null || exit 0
 prefs="$HOME/.local/share/org.localsend.localsend_app/shared_preferences.json"
-accent="$(tr -d '#[:space:]' < "$HOME/.cache/iris-localsend-accent" 2>/dev/null)"
-[[ "$accent" =~ ^[0-9a-fA-F]{6}$ ]] || accent=""
 
 stop() {
     pkill -x localsend
@@ -27,9 +20,9 @@ if [ ! -f "$prefs" ]; then
 fi
 
 want() {
-    python3 - "$prefs" "$accent" "$1" <<'PY'
+    python3 - "$prefs" "$1" <<'PY'
 import json, sys
-path, accent, mode = sys.argv[1:]
+path, mode = sys.argv[1:]
 with open(path) as f:
     data = json.load(f)
 target = {
@@ -37,9 +30,6 @@ target = {
     "flutter.ls_quick_save": "off",
     "flutter.ls_https": True,
 }
-if accent:
-    target["flutter.ls_color"] = "custom"
-    target["flutter.ls_custom_color"] = accent.lower()
 if mode == "check":
     sys.exit(0 if all(data.get(k) == v for k, v in target.items()) else 1)
 data.update(target)
