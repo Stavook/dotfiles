@@ -83,12 +83,8 @@ if ! $LINKS_ONLY; then
 
   if ! command -v iris &>/dev/null; then
     echo "== iris =="
-    iris_src="${XDG_DATA_HOME:-$HOME/.local/share}/iris/app"
-    if [ -d "$iris_src/.git" ] || git clone --depth 1 https://github.com/Stavook/iris.git "$iris_src"; then
-      "$iris_src/install.sh"
-    else
-      echo "  could not clone iris (private repo: run gh auth login, then re-run)"
-    fi
+    curl -fsSL https://raw.githubusercontent.com/Stavook/iris/main/install.sh | bash ||
+      echo "  could not install iris, re-run to try again"
   fi
 
   if ! command -v herdr-app &>/dev/null && [ ! -x "$HOME/.local/bin/herdr-app" ]; then
