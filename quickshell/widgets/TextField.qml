@@ -10,6 +10,7 @@ Rectangle {
     property alias input: input
     property bool revealable: false
     property bool revealed: false
+    property bool persistent: false
     signal accepted(string text)
     signal revealToggled()
     property bool navigable: true
@@ -21,7 +22,7 @@ Rectangle {
     border.width: Theme.border
     border.color: input.activeFocus ? Theme.accent : Theme.alpha(Theme.foreground, 0.25)
 
-    onVisibleChanged: if (visible) input.forceActiveFocus()
+    onVisibleChanged: if (visible && !persistent) input.forceActiveFocus()
 
     TextInput {
         id: input
@@ -38,7 +39,7 @@ Rectangle {
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         clip: true
-        onAccepted: { root.accepted(text); text = ""; }
+        onAccepted: { root.accepted(text); if (!root.persistent) text = ""; }
         Text {
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter

@@ -53,6 +53,7 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("GTK_THEME", "Adwaita:dark")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QML_IMPORT_PATH", os.getenv("HOME") .. "/Projects/lampo")
 
 hl.config({
     general = {
@@ -214,6 +215,7 @@ hl.bind(mainMod .. " + W",     qsMenu("system"),        { description = "Shell: 
 hl.bind(mainMod .. " + T",     qsMenu("calendar"),      { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Y",     qsMenu("timer"),         { description = "Shell: Timers" })
 hl.bind(mainMod .. " + I",     qsMenu("network"),       { description = "Shell: Network" })
+hl.bind(mainMod .. " + O",     qsMenu("lamp"),          { description = "Shell: Lamp" })
 hl.bind(mainMod .. " + D",     hl.dsp.exec_cmd("localsend"), { description = "Shell: Send files (LocalSend)" })
 hl.bind(mainMod .. " + F1",    hl.dsp.exec_cmd("qs ipc call keybinds toggle"), { description = "Shell: Keybinds" })
 hl.bind(mainMod .. " + L",     hl.dsp.exec_cmd("loginctl lock-session"),        { description = "Shell: Lock" })

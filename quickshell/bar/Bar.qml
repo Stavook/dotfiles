@@ -44,6 +44,7 @@ PanelWindow {
             Utilities { barWindow: bar }
             Island {
                 TimerButton {}
+                Loader { source: "LampButton.qml" }
                 AudioButton {}
                 SystemButton {}
                 PowerButton {}
