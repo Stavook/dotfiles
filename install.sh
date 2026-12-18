@@ -52,7 +52,7 @@ LINKS_ONLY=false
 PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
-  kitty zsh fastfetch nautilus sddm
+  kitty zsh fastfetch nautilus sushi sddm
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio rtkit cava
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
@@ -121,6 +121,11 @@ fi
 if command -v xdg-mime &>/dev/null && [ -f /usr/share/applications/org.gnome.Nautilus.desktop ]; then
   xdg-mime default org.gnome.Nautilus.desktop inode/directory
   echo "  set nautilus as the default for folders"
+fi
+
+if command -v gsettings &>/dev/null && gsettings list-schemas | grep -x org.gnome.nautilus.preferences >/dev/null; then
+  gsettings set org.gnome.nautilus.preferences default-folder-viewer 'list-view'
+  echo "  set nautilus to list view"
 fi
 
 echo "== qt6ct =="
