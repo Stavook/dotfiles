@@ -118,6 +118,24 @@ if command -v ufw &>/dev/null && grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev
             run ufw allow from "$net" to any port 53317 comment LocalSend
         fi
     done
+    lampo_state="${XDG_STATE_HOME:-$HOME/.local/state}/lampo"
+    if [ -s "$lampo_state/music-port" ] && [ -s "$lampo_state/address" ]; then
+        lamp="$(cat "$lampo_state/address")"
+        port="$(cat "$lampo_state/music-port")"
+        lampo_open=false
+        while read -r old_port old_lamp; do
+            if [ "$old_port $old_lamp" = "$port $lamp" ]; then
+                lampo_open=true
+            else
+                run ufw delete allow from "$old_lamp" to any port "$old_port" proto tcp
+            fi
+        done < <(sed -n 's/^### tuple ### allow tcp \([0-9]*\) 0\.0\.0\.0\/0 any \([0-9.]*\) in comment=6c616d706f$/\1 \2/p' /etc/ufw/user.rules 2>/dev/null)
+        if $lampo_open; then
+            echo "  open to the lamp only: its music connection"
+        else
+            run ufw allow from "$lamp" to any port "$port" proto tcp comment lampo
+        fi
+    fi
 else
     echo "  ufw not active, skipped"
 fi

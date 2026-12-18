@@ -9,9 +9,18 @@ Singleton {
     readonly property int bars: 24
     readonly property int range: 8
     readonly property int steps: 8
+    readonly property var palette: [Theme.blue, Theme.green, Theme.yellow, Theme.orange, Theme.red]
     property int users: 0
     property bool available: false
     property var levels: Array(bars).fill(0)
+
+    function colorAt(t) {
+        const p = t * (palette.length - 1);
+        const i = Math.min(Math.floor(p), palette.length - 2);
+        const f = p - i;
+        const a = palette[i], b = palette[i + 1];
+        return Qt.rgba(a.r + (b.r - a.r) * f, a.g + (b.g - a.g) * f, a.b + (b.b - a.b) * f, 1);
+    }
 
     function acquire() { users += 1 }
     function release() {

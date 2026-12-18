@@ -29,8 +29,7 @@ Island {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
             Tray { barWindow: root.barWindow }
-            WeatherButton {}
-            NetworkButton {}
+            Loader { source: "LampButton.qml" }
             NotificationButton {}
             ShareButton {}
         }

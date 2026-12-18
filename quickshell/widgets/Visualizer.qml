@@ -7,15 +7,6 @@ Item {
     property bool active: true
     readonly property int gap: 2
     readonly property real cellH: (height - (Cava.range - 1) * gap) / Cava.range
-    readonly property var palette: [Theme.blue, Theme.green, Theme.yellow, Theme.orange, Theme.red]
-
-    function colorAt(t) {
-        const p = t * (palette.length - 1);
-        const i = Math.min(Math.floor(p), palette.length - 2);
-        const f = p - i;
-        const a = palette[i], b = palette[i + 1];
-        return Qt.rgba(a.r + (b.r - a.r) * f, a.g + (b.g - a.g) * f, a.b + (b.b - a.b) * f, 1);
-    }
 
     visible: Cava.available
     Layout.fillWidth: true
@@ -33,7 +24,7 @@ Item {
             Item {
                 id: bar
                 required property int index
-                readonly property color tint: root.colorAt(index / (Cava.bars - 1))
+                readonly property color tint: Cava.colorAt(index / (Cava.bars - 1))
                 property real level: (Cava.levels[index] ?? 0) / Cava.steps
                 Behavior on level { SmoothedAnimation { velocity: 40 } }
                 width: (root.width - (Cava.bars - 1) * root.gap) / Cava.bars
