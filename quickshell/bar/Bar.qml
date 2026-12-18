@@ -47,6 +47,7 @@ PanelWindow {
                 WeatherButton {}
                 NetworkButton {}
                 AudioButton {}
+                DisplayButton {}
                 SystemButton {}
                 PowerButton {}
             }

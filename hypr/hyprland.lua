@@ -18,6 +18,12 @@ if scaleFile then
     scaleFile:close()
 end
 
+local modeFile = io.open(os.getenv("HOME") .. "/.local/state/hypr/mode")
+if modeFile then
+    monitorMode = modeFile:read("*l") or monitorMode
+    modeFile:close()
+end
+
 hl.monitor({
     output   = "",
     mode     = monitorMode,
@@ -199,6 +205,7 @@ hl.bind(mainMod .. " + X",     qsMenu("power"),         { description = "Shell: 
 hl.bind(mainMod .. " + N",     qsMenu("notifications"), { description = "Shell: Notifications" })
 hl.bind(mainMod .. " + M",     qsMenu("audio"),         { description = "Shell: Sound" })
 hl.bind(mainMod .. " + W",     qsMenu("system"),        { description = "Shell: System" })
+hl.bind(mainMod .. " + S",     qsMenu("display"),       { description = "Shell: Display" })
 hl.bind(mainMod .. " + T",     qsMenu("calendar"),      { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Y",     qsMenu("timer"),         { description = "Shell: Timers" })
 hl.bind(mainMod .. " + I",     qsMenu("network"),       { description = "Shell: Network" })
