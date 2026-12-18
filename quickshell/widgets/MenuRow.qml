@@ -8,6 +8,7 @@ Rectangle {
     property string text: ""
     property string detail: ""
     property bool selected: false
+    property int iconSize: 18
     property color tint: Theme.foreground
     property bool navigable: true
     property bool kbFocus: false
@@ -36,7 +37,8 @@ Rectangle {
         Icon {
             visible: row.icon !== ""
             text: row.icon
-            size: 18
+            size: row.iconSize
+            Layout.preferredWidth: 20
             color: row.lit ? Theme.background : row.selected ? Theme.accent : row.tint
         }
         Label {

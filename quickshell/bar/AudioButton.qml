@@ -10,17 +10,35 @@ BarButton {
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
-    readonly property bool headphones: (sink?.description ?? "").toLowerCase().match(/headphone|headset/) !== null
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
 
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool micMuted: source?.audio?.muted ?? true
 
-    function nameOf(n) { return n ? n.description || n.nickname || n.name : "no output" }
+    readonly property var others: sinks.filter(n => n !== sink)
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream && n.audio)
+    readonly property var apps: {
+        const out = [];
+        for (const n of streams) {
+            const name = n.properties["application.name"] || n.description || n.name;
+            const found = out.find(a => a.name === name);
+            if (found) found.nodes.push(n);
+            else out.push({ name: name, nodes: [n] });
+        }
+        return out.sort((a, b) => a.name.localeCompare(b.name));
+    }
 
-    PwObjectTracker { objects: [root.sink, root.source] }
+    readonly property string appNames: apps.map(a => a.name).join("\n")
 
-    icon: muted ? "" : headphones ? "" : volume > 0.66 ? "" : volume > 0.33 ? "" : ""
+    function nameOf(n) {
+        if (!n) return "No output";
+        const nick = n.nickname && !sinks.some(o => o !== n && o.nickname === n.nickname) ? n.nickname : "";
+        return (nick || n.description || n.name).replace(/ Wireless$/, "");
+    }
+
+    PwObjectTracker { objects: [root.sink, root.source, ...root.streams] }
+
+    icon: muted ? "" : volume > 0.66 ? "" : volume > 0.33 ? "" : ""
     onClicked: m => {
         if (m.button === Qt.RightButton && sink) sink.audio.muted = !sink.audio.muted;
         else menu.toggle();
@@ -33,26 +51,25 @@ BarButton {
         id: menu
         anchorItem: root
         name: "audio"
-        TextMetrics { id: pctMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "100%" }
+        TextMetrics { id: valueMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "muted" }
 
-        component Level: SettingRow {
-            id: level
-            required property var node
-            readonly property real volume: node?.audio?.volume ?? 0
-            readonly property bool off: node?.audio?.muted ?? false
-            function change(v) { if (node?.audio) node.audio.volume = Math.max(0, Math.min(1, v)) }
-            value: Math.round(volume * 100) + "%"
-            valueWidth: pctMetrics.advanceWidth
-            onAdjusted: d => change(volume + d * 0.05)
-            onActivated: if (node?.audio) node.audio.muted = !off
-            Slider {
-                value: level.volume
-                cells: 15
-                navigable: false
-                implicitHeight: 14
-                fill: level.lit ? Theme.background : level.off ? Theme.muted : Theme.accent
-                track: level.lit ? Theme.alpha(Theme.background, 0.3) : Theme.alpha(Theme.foreground, 0.12)
-                onMoved: v => level.change(v)
+        component Level: Meter {
+            id: strip
+            property var nodes: []
+            readonly property var audio: nodes[0]?.audio ?? null
+            function change(v) {
+                const to = Math.max(0, Math.min(1, v));
+                for (const n of nodes) if (n?.audio) n.audio.volume = to;
+            }
+            level: audio?.volume ?? 0
+            dim: audio?.muted ?? false
+            value: dim ? "muted" : Math.round(strip.level * 100) + "%"
+            valueWidth: valueMetrics.advanceWidth
+            onMoved: v => change(v)
+            onAdjusted: d => change(strip.level + d * 0.05)
+            onActivated: {
+                const to = !dim;
+                for (const n of nodes) if (n?.audio) n.audio.muted = to;
             }
         }
 
@@ -61,21 +78,30 @@ BarButton {
             spacing: 0
 
             MenuHeader {
-                icon: root.headphones ? "\ue0f1" : "\ue166"
+                icon: "\ue166"
                 title: root.nameOf(root.sink)
                 Toggle { checked: !root.muted; onToggled: c => { if (root.sink) root.sink.audio.muted = !c } }
             }
             Separator { Layout.topMargin: 10 }
-            Level { node: root.sink; icon: root.muted ? "\ue1ac" : "\ue1ab" }
-            Level { visible: root.source !== null; node: root.source; icon: root.micMuted ? "\ue119" : "\ue118" }
-            Separator { visible: root.sinks.length > 1 }
+            Level { key: "vol"; nodes: [root.sink] }
+            Level { key: "mic"; visible: root.source !== null; nodes: [root.source] }
+            Separator { visible: root.appNames !== ""; Layout.topMargin: 6 }
             Repeater {
-                model: root.sinks.length > 1 ? root.sinks : []
+                model: root.appNames === "" ? [] : root.appNames.split("\n")
+                delegate: Level {
+                    required property string modelData
+                    key: modelData
+                    nodes: root.apps.find(a => a.name === modelData)?.nodes ?? []
+                }
+            }
+            Separator { visible: root.others.length > 0; Layout.topMargin: 6 }
+            Repeater {
+                model: root.others
                 delegate: MenuRow {
                     required property var modelData
-                    icon: (modelData.description ?? "").toLowerCase().match(/headphone|headset/) ? "" : ""
+                    icon: "\ue166"
+                    iconSize: Theme.textSize
                     text: root.nameOf(modelData)
-                    selected: modelData === root.sink
                     onClicked: Pipewire.preferredDefaultAudioSink = modelData
                 }
             }
