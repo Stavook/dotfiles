@@ -206,6 +206,9 @@ hl.bind(mainMod .. " + N",     qsMenu("notifications"), { description = "Shell: 
 hl.bind(mainMod .. " + M",     qsMenu("audio"),         { description = "Shell: Sound" })
 hl.bind(mainMod .. " + W",     qsMenu("system"),        { description = "Shell: System" })
 hl.bind(mainMod .. " + S",     qsMenu("display"),       { description = "Shell: Display" })
+if not isDesktop then
+    hl.bind(mainMod .. " + U", qsMenu("battery"),       { description = "Shell: Battery" })
+end
 hl.bind(mainMod .. " + T",     qsMenu("calendar"),      { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Y",     qsMenu("timer"),         { description = "Shell: Timers" })
 hl.bind(mainMod .. " + I",     qsMenu("network"),       { description = "Shell: Network" })

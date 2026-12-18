@@ -48,6 +48,7 @@ PanelWindow {
                 NetworkButton {}
                 AudioButton {}
                 DisplayButton {}
+                BatteryButton {}
                 SystemButton {}
                 PowerButton {}
             }
