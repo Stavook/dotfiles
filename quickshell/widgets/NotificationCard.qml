@@ -56,6 +56,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Label {
                     text: card.entry.summary || card.entry.app
+                    font.pixelSize: Theme.titleSize
                     font.bold: true
                     Layout.fillWidth: true
                 }
@@ -63,7 +64,7 @@ Rectangle {
                     visible: !card.live
                     text: card.ago(card.entry.time)
                     color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 3
+                    font.pixelSize: Theme.textSize
                 }
             }
             Label {
@@ -71,7 +72,7 @@ Rectangle {
                 text: card.entry.body ?? ""
                 textFormat: Text.StyledText
                 color: Theme.dimFg
-                font.pixelSize: Theme.fontSize - 2
+                font.pixelSize: Theme.textSize
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 Layout.fillWidth: true
@@ -80,7 +81,7 @@ Rectangle {
                 visible: card.entry.summary && card.entry.app
                 text: card.entry.app ?? ""
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 4
+                font.pixelSize: Theme.textSize
             }
         }
 

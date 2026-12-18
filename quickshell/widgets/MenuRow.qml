@@ -17,7 +17,7 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitWidth: content.implicitWidth + 20
-    implicitHeight: 32
+    implicitHeight: 34
     color: lit ? Theme.alpha(row.tint, 0.9) : "transparent"
 
     Rectangle {
@@ -41,6 +41,7 @@ Rectangle {
         }
         Label {
             text: row.text
+            font.pixelSize: Theme.textSize
             color: row.lit ? Theme.background : row.tint
             Layout.fillWidth: true
         }
@@ -48,7 +49,7 @@ Rectangle {
             visible: row.detail !== ""
             text: row.detail
             color: row.lit ? Theme.background : Theme.muted
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textSize
         }
     }
 

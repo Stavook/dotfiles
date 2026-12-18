@@ -37,7 +37,7 @@ Rectangle {
                 NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: 500 }
                 NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: 500 } } }
         font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        font.pixelSize: Theme.textSize
         clip: true
         onAccepted: { root.accepted(text); if (!root.persistent) text = ""; }
         Text {

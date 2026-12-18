@@ -8,7 +8,7 @@ ColumnLayout {
     required property date now
     property int offset: 0
     readonly property date shown: new Date(now.getFullYear(), now.getMonth() + offset, 1)
-    spacing: 8
+    spacing: 0
     focus: true
 
     Keys.onPressed: e => {
@@ -17,34 +17,32 @@ ColumnLayout {
         else if (e.key === Qt.Key_Backspace) offset = 0;
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        BarButton { inMenu: true; icon: ""; onClicked: root.offset-- }
-        Label {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: Qt.formatDate(root.shown, "MMMM yyyy")
-            color: Theme.accent
-            font.bold: true
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.offset = 0 }
-        }
-        BarButton { inMenu: true; icon: ""; onClicked: root.offset++ }
+    MenuHeader {
+        icon: "\ue063"
+        title: Qt.formatDate(root.shown, "MMMM yyyy")
+        onClicked: root.offset = 0
+        BarButton { inMenu: true; implicitHeight: 26; icon: "\ue06e"; onClicked: root.offset-- }
+        BarButton { inMenu: true; implicitHeight: 26; icon: "\ue06f"; onClicked: root.offset++ }
     }
+    Separator { Layout.topMargin: 10 }
 
     GridLayout {
-        Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: true
         columns: 7
-        columnSpacing: 2
-        rowSpacing: 2
+        columnSpacing: 0
+        rowSpacing: 0
         Repeater {
             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
             Label {
                 required property string modelData
-                text: modelData
+                text: modelData.toUpperCase()
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 3
+                font.pixelSize: Theme.labelSize
+                font.letterSpacing: 1
                 horizontalAlignment: Text.AlignHCenter
-                Layout.preferredWidth: 40
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 34
             }
         }
         Repeater {
@@ -55,7 +53,8 @@ ColumnLayout {
                 readonly property date day: new Date(root.shown.getFullYear(), root.shown.getMonth(), index - lead + 1)
                 readonly property bool inMonth: day.getMonth() === root.shown.getMonth()
                 readonly property bool today: day.toDateString() === root.now.toDateString()
-                Layout.preferredWidth: 40
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
                 Layout.preferredHeight: 34
                 color: today ? Theme.accent : "transparent"
                 Label {
@@ -63,7 +62,7 @@ ColumnLayout {
                     text: parent.day.getDate()
                     color: parent.today ? Theme.background : parent.inMonth ? Theme.foreground : Theme.alpha(Theme.muted, 0.6)
                     font.bold: parent.today
-                    font.pixelSize: Theme.fontSize - 1
+                    font.pixelSize: Theme.textSize
                 }
             }
         }

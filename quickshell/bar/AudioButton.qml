@@ -16,6 +16,8 @@ BarButton {
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool micMuted: source?.audio?.muted ?? true
 
+    function nameOf(n) { return n ? n.description || n.nickname || n.name : "no output" }
+
     PwObjectTracker { objects: [root.sink, root.source] }
 
     icon: muted ? "" : headphones ? "" : volume > 0.66 ? "" : volume > 0.33 ? "" : ""
@@ -32,38 +34,48 @@ BarButton {
         id: menu
         anchorItem: root
         name: "audio"
+        TextMetrics { id: pctMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "100%" }
+
+        component Level: SettingRow {
+            id: level
+            required property var node
+            readonly property real volume: node?.audio?.volume ?? 0
+            readonly property bool off: node?.audio?.muted ?? false
+            function change(v) { if (node?.audio) node.audio.volume = Math.max(0, Math.min(1, v)) }
+            value: Math.round(volume * 100) + "%"
+            valueWidth: pctMetrics.advanceWidth
+            onAdjusted: d => change(volume + d * 0.05)
+            onActivated: if (node?.audio) node.audio.muted = !off
+            Slider {
+                value: level.volume
+                cells: 15
+                navigable: false
+                implicitHeight: 14
+                fill: level.lit ? Theme.background : level.off ? Theme.muted : Theme.accent
+                track: level.lit ? Theme.alpha(Theme.background, 0.3) : Theme.alpha(Theme.foreground, 0.12)
+                onMoved: v => level.change(v)
+            }
+        }
+
         ColumnLayout {
             width: Theme.menuWidth
-            spacing: 2
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 8
-                spacing: 10
-                BarButton {
-                    inMenu: true
-                    icon: root.muted ? "" : ""
-                    onClicked: if (root.sink) root.sink.audio.muted = !root.muted
-                }
-                Slider {
-                    value: root.volume
-                    onMoved: v => { if (root.sink) root.sink.audio.volume = v }
-                }
-                Label { text: Math.round(root.volume * 100) + "%"; color: Theme.dimFg; Layout.preferredWidth: 54 }
-                BarButton {
-                    visible: root.source !== null
-                    inMenu: true
-                    icon: root.micMuted ? "" : ""
-                    tint: root.micMuted ? Theme.red : Theme.foreground
-                    onClicked: if (root.source) root.source.audio.muted = !root.micMuted
-                }
+            spacing: 0
+
+            MenuHeader {
+                icon: root.headphones ? "\ue0f1" : "\ue166"
+                title: root.nameOf(root.sink)
+                Toggle { checked: !root.muted; onToggled: c => { if (root.sink) root.sink.audio.muted = !c } }
             }
-            Separator {}
+            Separator { Layout.topMargin: 10 }
+            Level { node: root.sink; icon: root.muted ? "\ue1ac" : "\ue1ab" }
+            Level { visible: root.source !== null; node: root.source; icon: root.micMuted ? "\ue119" : "\ue118" }
+            Separator { visible: root.sinks.length > 1 }
             Repeater {
-                model: root.sinks
+                model: root.sinks.length > 1 ? root.sinks : []
                 delegate: MenuRow {
                     required property var modelData
                     icon: (modelData.description ?? "").toLowerCase().match(/headphone|headset/) ? "" : ""
-                    text: modelData.description || modelData.nickname || modelData.name
+                    text: root.nameOf(modelData)
                     selected: modelData === root.sink
                     onClicked: Pipewire.preferredDefaultAudioSink = modelData
                 }

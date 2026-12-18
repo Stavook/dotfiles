@@ -56,7 +56,7 @@ Item {
             text: (btn.icon !== "" ? " " : "") + btn.text
             color: btn.inMenu && (btn.lit || btn.active) ? Theme.background
                  : btn.hovered ? btn.hoverTint : btn.tint
-            font.pixelSize: btn.inMenu ? Theme.fontSize : Theme.barFontSize
+            font.pixelSize: btn.inMenu ? Theme.textSize : Theme.barFontSize
             anchors.verticalCenter: parent.verticalCenter
         }
     }

@@ -22,6 +22,7 @@ Rectangle {
     readonly property color soft: lit ? Theme.background : Theme.dimFg
     signal picked(int index)
     signal adjusted(int step)
+    signal activated()
 
     function pick(i) {
         if (i >= 0 && i < options.length && i !== current) row.picked(i);
@@ -32,6 +33,7 @@ Rectangle {
     }
     function activate() {
         if (stepper) pick((current + 1) % options.length);
+        else row.activated();
     }
 
     Layout.fillWidth: true
@@ -42,6 +44,7 @@ Rectangle {
         id: rowMouse
         anchors.fill: parent
         hoverEnabled: row.navigable
+        onClicked: if (!row.stepper) row.activated()
         onWheel: w => row.adjust(w.angleDelta.y > 0 ? 1 : -1)
     }
 
@@ -74,13 +77,14 @@ Rectangle {
         anchors.rightMargin: 10
         spacing: 10
         Icon { text: row.icon; size: 18; color: row.fg; Layout.preferredWidth: 20 }
-        Label { visible: row.text !== ""; text: row.text; color: row.fg; Layout.fillWidth: true }
+        Label { visible: row.text !== ""; text: row.text; color: row.fg; font.pixelSize: Theme.textSize; Layout.fillWidth: true }
         RowLayout { id: extraRow; visible: children.length > 0; spacing: 6; Layout.fillWidth: row.text === "" }
         RowLayout {
             spacing: 0
             Arrow { visible: row.stepper; glyph: ""; dir: -1 }
             Label {
                 text: row.value
+                font.pixelSize: Theme.textSize
                 color: row.stepper ? row.fg : row.soft
                 horizontalAlignment: row.stepper ? Text.AlignHCenter : Text.AlignRight
                 Layout.preferredWidth: row.valueWidth > 0 ? row.valueWidth : implicitWidth
@@ -90,6 +94,7 @@ Rectangle {
         Label {
             visible: row.detailWidth > 0
             text: row.detail
+            font.pixelSize: Theme.textSize
             color: row.soft
             horizontalAlignment: Text.AlignRight
             Layout.preferredWidth: row.detailWidth

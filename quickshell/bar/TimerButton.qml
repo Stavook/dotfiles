@@ -30,7 +30,7 @@ BarButton {
 
         ColumnLayout {
             width: Theme.menuWidth
-            spacing: 2
+            spacing: 0
 
             TextField {
                 id: entry
@@ -40,7 +40,7 @@ BarButton {
                 }
             }
 
-            Separator { visible: Timers.timers.length > 0 }
+            Separator { visible: Timers.timers.length > 0; Layout.topMargin: 10 }
 
             Repeater {
                 model: Timers.timers
@@ -60,7 +60,7 @@ BarButton {
                     }
 
                     Layout.fillWidth: true
-                    implicitHeight: 32
+                    implicitHeight: 34
                     color: lit ? Theme.alpha(tint, 0.9) : "transparent"
 
                     RowLayout {
@@ -71,11 +71,13 @@ BarButton {
                         Label {
                             text: row.t.label !== "" ? row.t.label : Timers.short(Math.round(row.t.duration / 1000))
                             color: row.lit ? Theme.background : row.tint
+                            font.pixelSize: Theme.textSize
                             Layout.preferredWidth: 90
                         }
                         Slider {
                             navigable: false
                             interactive: false
+                            implicitHeight: 14
                             value: 1 - row.progress
                             fill: row.lit ? Theme.background : row.t.paused ? Theme.muted : Theme.accent
                             track: row.lit ? Theme.alpha(Theme.background, 0.25) : row.t.done ? Theme.alpha(Theme.red, 0.25) : Theme.alpha(Theme.foreground, 0.12)
@@ -83,6 +85,7 @@ BarButton {
                         Label {
                             text: row.t.done ? "done" : Timers.format(Timers.left(row.t))
                             color: row.lit ? Theme.background : row.tint
+                            font.pixelSize: Theme.textSize
                             horizontalAlignment: Text.AlignRight
                             Layout.preferredWidth: 64
                         }

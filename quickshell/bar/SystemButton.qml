@@ -31,9 +31,9 @@ BarButton {
         name: "system"
         onOpenChanged: if (open) DisplayScale.refresh()
 
-        TextMetrics { id: stepMetrics; font.family: Theme.font; font.pixelSize: Theme.fontSize; text: "Performance" }
-        TextMetrics { id: pctMetrics; font.family: Theme.font; font.pixelSize: Theme.fontSize; text: "100%" }
-        TextMetrics { id: timeMetrics; font.family: Theme.font; font.pixelSize: Theme.fontSize; text: "10h 59m" }
+        TextMetrics { id: stepMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "Performance" }
+        TextMetrics { id: pctMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "100%" }
+        TextMetrics { id: timeMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "10h 59m" }
 
         ColumnLayout {
             width: Theme.menuWidth
