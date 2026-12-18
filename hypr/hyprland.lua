@@ -208,6 +208,7 @@ hl.bind(mainMod .. " + W",     qsMenu("system"),        { description = "Shell: 
 hl.bind(mainMod .. " + S",     qsMenu("display"),       { description = "Shell: Display" })
 if not isDesktop then
     hl.bind(mainMod .. " + U", qsMenu("battery"),       { description = "Shell: Battery" })
+    hl.bind(mainMod .. " + H", qsMenu("bluetooth"),     { description = "Shell: Bluetooth" })
 end
 hl.bind(mainMod .. " + T",     qsMenu("calendar"),      { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Y",     qsMenu("timer"),         { description = "Shell: Timers" })

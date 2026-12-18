@@ -105,6 +105,9 @@ for unit in "${DISABLE_UNITS[@]}"; do
         *) echo "  off: $unit (${state:-not installed})" ;;
     esac
 done
+for unit in "${ENABLE_UNITS[@]}"; do
+    if systemctl is-enabled "$unit" &>/dev/null; then echo "  on: $unit"; else run systemctl enable --now "$unit"; fi
+done
 
 echo "== firewall (ufw) =="
 if command -v ufw &>/dev/null && grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null; then

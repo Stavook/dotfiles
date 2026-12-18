@@ -45,6 +45,7 @@ PanelWindow {
             Island {
                 WeatherButton {}
                 NetworkButton {}
+                BluetoothButton {}
                 AudioButton {}
                 DisplayButton {}
                 BatteryButton {}
