@@ -1,96 +1,79 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Widgets
 import qs.services
 
 Rectangle {
     id: card
     required property var entry
-    property bool live: false
-    signal close()
-    property bool navigable: !live
+    property real now: Date.now()
+    property bool expanded: false
+    property bool navigable: true
     property bool kbFocus: false
+    readonly property bool lit: kbFocus || mouse.containsMouse
+    signal close()
+    signal toggled()
+    signal focused()
     function remove() { card.close() }
-    function activate() { card.close() }
-
-    implicitWidth: 450
-    implicitHeight: row.implicitHeight + 20
-    color: live ? "transparent" : Theme.alpha(Theme.foreground, 0.04)
-    border.width: kbFocus ? 1 : 0
-    border.color: Theme.accent
-
-    Rectangle {
-        width: 2
-        height: parent.height
-        color: card.entry.urgency === 2 ? Theme.red : card.entry.urgency === 0 ? Theme.muted : Theme.accent
-    }
+    function activate() { card.toggled() }
+    onKbFocusChanged: if (kbFocus) focused()
 
     function ago(t) {
-        const s = Math.floor((Date.now() - t) / 1000);
+        const s = Math.floor((now - t) / 1000);
         if (s < 60) return "now";
         if (s < 3600) return Math.floor(s / 60) + "m";
         if (s < 86400) return Math.floor(s / 3600) + "h";
         return Math.floor(s / 86400) + "d";
     }
 
-    RowLayout {
-        id: row
-        anchors.fill: parent
-        anchors.margins: 10
-        anchors.leftMargin: 14
-        spacing: 10
+    Layout.fillWidth: true
+    implicitHeight: content.implicitHeight + 12
+    color: lit ? Theme.alpha(Theme.foreground, 0.9) : "transparent"
 
-        IconImage {
-            Layout.alignment: Qt.AlignTop
-            implicitSize: 42
-            visible: source.toString() !== ""
-            source: card.entry.image ? card.entry.image
-                  : card.entry.icon ? Quickshell.iconPath(card.entry.icon, true) : ""
-        }
+    ColumnLayout {
+        id: content
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        spacing: 2
 
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 2
-            RowLayout {
-                Layout.fillWidth: true
-                Label {
-                    text: card.entry.summary || card.entry.app
-                    font.pixelSize: Theme.titleSize
-                    font.bold: true
-                    Layout.fillWidth: true
-                }
-                Label {
-                    visible: !card.live
-                    text: card.ago(card.entry.time)
-                    color: Theme.muted
-                    font.pixelSize: Theme.textSize
-                }
-            }
+            spacing: 10
             Label {
-                visible: text !== ""
-                text: card.entry.body ?? ""
-                textFormat: Text.StyledText
-                color: Theme.dimFg
+                text: card.entry.summary || card.entry.app
+                textFormat: Text.PlainText
+                color: card.lit ? Theme.background : card.entry.urgency === 2 ? Theme.red : Theme.foreground
                 font.pixelSize: Theme.textSize
-                wrapMode: Text.Wrap
-                maximumLineCount: 4
+                wrapMode: card.expanded ? Text.Wrap : Text.NoWrap
                 Layout.fillWidth: true
             }
             Label {
-                visible: card.entry.summary && card.entry.app
-                text: card.entry.app ?? ""
-                color: Theme.muted
+                text: card.ago(card.entry.time)
+                color: card.lit ? Theme.background : Theme.muted
                 font.pixelSize: Theme.textSize
+                Layout.alignment: Qt.AlignTop
             }
         }
+        Label {
+            visible: text !== ""
+            text: card.entry.body ?? ""
+            textFormat: Text.StyledText
+            color: card.lit ? Theme.background : Theme.muted
+            font.pixelSize: Theme.textSize
+            wrapMode: Text.Wrap
+            maximumLineCount: card.expanded ? 20 : 1
+            Layout.fillWidth: true
+        }
+    }
 
-        Icon {
-            Layout.alignment: Qt.AlignTop
-            text: ""
-            size: 17
-            color: x.containsMouse ? Theme.foreground : Theme.muted
-            MouseArea { id: x; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: card.close() }
-        }
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: m => m.button === Qt.RightButton ? card.close() : card.toggled()
     }
 }

@@ -17,14 +17,14 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }
     margins { top: Theme.barHeight + 10; right: 10 }
-    implicitWidth: 470
-    implicitHeight: column.implicitHeight
+    implicitWidth: Theme.menuWidth + 20 + Theme.border * 2 + Theme.shadow
+    implicitHeight: column.implicitHeight + Theme.shadow
     color: "transparent"
 
     ColumnLayout {
         id: column
-        width: parent.width
-        spacing: 8
+        width: parent.width - Theme.shadow
+        spacing: 10
 
         Repeater {
             model: Notifs.popups
@@ -37,7 +37,7 @@ PanelWindow {
                     n.dismiss();
                 }
                 Layout.fillWidth: true
-                implicitHeight: inner.implicitHeight + 8
+                implicitHeight: inner.implicitHeight + 20 + Theme.border * 2
                 readonly property color tone: n.urgency === NotificationUrgency.Critical ? Theme.red
                             : n.urgency === NotificationUrgency.Low ? Theme.muted : Theme.accent
                 color: Theme.alpha(Theme.background, 0.97)
@@ -66,24 +66,38 @@ PanelWindow {
                 ColumnLayout {
                     id: inner
                     anchors.fill: parent
-                    anchors.margins: 4
+                    anchors.margins: 10 + Theme.border
                     spacing: 0
 
-                    NotificationCard {
+                    Label {
+                        text: popup.n.summary || popup.n.appName
+                        textFormat: Text.PlainText
+                        color: popup.n.urgency === NotificationUrgency.Critical ? Theme.red : Theme.foreground
+                        font.pixelSize: Theme.titleSize
+                        font.bold: true
                         Layout.fillWidth: true
-                        live: true
-                        entry: ({
-                            app: popup.n.appName, summary: popup.n.summary, body: popup.n.body,
-                            icon: popup.n.appIcon, image: popup.n.image, urgency: popup.n.urgency, time: Date.now()
-                        })
-                        onClose: popup.close()
+                        Layout.leftMargin: 10
+                        Layout.rightMargin: 10
+                        Layout.preferredHeight: 26
+                    }
+                    Separator { visible: bodyLabel.visible; Layout.topMargin: 10; Layout.bottomMargin: 8 }
+                    Label {
+                        id: bodyLabel
+                        visible: text !== ""
+                        text: popup.n.body
+                        textFormat: Text.StyledText
+                        font.pixelSize: Theme.textSize
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 4
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 10
+                        Layout.rightMargin: 10
                     }
 
                     RowLayout {
                         visible: popup.n.actions.length > 0
                         Layout.fillWidth: true
-                        Layout.margins: 8
-                        Layout.topMargin: 0
+                        Layout.topMargin: 10
                         spacing: 6
                         Repeater {
                             model: popup.n.actions
