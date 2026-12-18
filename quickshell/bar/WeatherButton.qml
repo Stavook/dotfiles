@@ -7,7 +7,6 @@ BarButton {
     id: root
     visible: Weather.ready
     icon: Weather.icon
-    text: Weather.temp + "°"
     onClicked: card.toggle()
 
     Dropdown {
