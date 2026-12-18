@@ -13,6 +13,26 @@ Island {
 
     readonly property int target: Theme.menuWidth + 20 + Theme.border * 2 + Theme.shadow
 
+    readonly property real length: player?.lengthSupported ? player.length : 0
+    property real seekTo: -1
+    readonly property real position: seekTo >= 0 ? seekTo : Math.min(length, player?.position ?? 0)
+
+    function time(s) {
+        const t = Math.max(0, Math.floor(s)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
+        const sec = String(t % 60).padStart(2, "0");
+        return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+    }
+    function seek(s) {
+        if (!player?.canSeek) return;
+        seekTo = Math.max(0, Math.min(length - 1, s));
+        seekTimer.restart();
+    }
+
+    Connections {
+        target: root.player
+        function onTrackTitleChanged() { seekTimer.stop(); root.seekTo = -1; }
+    }
+
     TextMetrics {
         id: glyph
         font.family: Theme.iconFont
@@ -56,12 +76,39 @@ Island {
         id: card
         anchorItem: btn
         name: "media"
+        onOpenChanged: root.seekTo = -1
+
+        Timer {
+            interval: 500
+            repeat: true
+            triggeredOnStart: true
+            running: card.open && root.player !== null
+            onTriggered: root.player.positionChanged()
+        }
+        Timer {
+            id: seekTimer
+            interval: 200
+            onTriggered: {
+                if (root.player?.canSeek && root.seekTo >= 0) root.player.position = root.seekTo;
+                root.seekTo = -1;
+            }
+        }
+        TextMetrics { id: timeMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: root.time(root.length) }
+
         ColumnLayout {
             width: Theme.menuWidth
-            spacing: 12
+            spacing: 0
+
+            MenuHeader {
+                icon: "\ue55a"
+                title: root.player?.trackTitle ?? ""
+            }
+            Separator { Layout.topMargin: 10 }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 14
+                Layout.topMargin: 6
+                Layout.bottomMargin: 12
+                spacing: 12
                 Rectangle {
                     Layout.preferredWidth: 96
                     Layout.preferredHeight: 96
@@ -77,16 +124,31 @@ Island {
                 ColumnLayout {
                     spacing: 4
                     Layout.fillWidth: true
-                    Label { text: root.player?.trackTitle ?? ""; font.bold: true; Layout.fillWidth: true }
-                    Label { text: root.player?.trackArtist ?? ""; color: Theme.dimFg; Layout.fillWidth: true }
-                    Label { text: root.player?.trackAlbum ?? ""; color: Theme.muted; font.pixelSize: Theme.fontSize - 2; Layout.fillWidth: true }
+                    Layout.fillHeight: true
+                    Label { text: root.player?.trackArtist ?? ""; font.pixelSize: Theme.textSize; Layout.fillWidth: true }
+                    Label { text: root.player?.trackAlbum ?? ""; color: Theme.muted; font.pixelSize: Theme.textSize; Layout.fillWidth: true }
+                    Item { Layout.fillHeight: true }
                     RowLayout {
-                        Layout.topMargin: 6
+                        spacing: 8
                         BarButton { inMenu: true; icon: "\ue15f"; onClicked: root.player.previous() }
-                        BarButton { inMenu: true; icon: root.player?.isPlaying ? "\ue12e" : "\ue13c"; iconSize: 20; onClicked: root.player.togglePlaying() }
+                        BarButton { inMenu: true; icon: root.player?.isPlaying ? "\ue12e" : "\ue13c"; onClicked: root.player.togglePlaying() }
                         BarButton { inMenu: true; icon: "\ue160"; onClicked: root.player.next() }
                     }
                 }
+            }
+            RowLayout {
+                visible: root.length > 0
+                Layout.fillWidth: true
+                Layout.bottomMargin: 12
+                spacing: 10
+                Label { text: root.time(root.position); font.pixelSize: Theme.textSize; Layout.preferredWidth: Math.ceil(timeMetrics.advanceWidth) }
+                Slider {
+                    value: root.length > 0 ? root.position / root.length : 0
+                    implicitHeight: 14
+                    onMoved: v => root.seek(v * root.length)
+                    function adjust(step) { root.seek(root.position + step * 5) }
+                }
+                Label { text: root.time(root.length); color: Theme.muted; font.pixelSize: Theme.textSize }
             }
             Visualizer { active: card.open }
         }
