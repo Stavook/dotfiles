@@ -26,7 +26,7 @@ hl.monitor({
 })
 
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "nautilus"
 local browser     = "zen-browser"
 local menu        = "qs ipc call launcher toggle"
 

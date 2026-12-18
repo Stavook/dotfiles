@@ -52,7 +52,7 @@ LINKS_ONLY=false
 PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
-  kitty zsh fastfetch dolphin sddm
+  kitty zsh fastfetch nautilus sddm
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio rtkit cava
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
@@ -137,7 +137,7 @@ else
   echo "  created: $HOME/.config/qt6ct/qt6ct.conf"
 fi
 
-echo "== iris (colors for quickshell/kitty/hyprland/herdr/dolphin/zen/vesktop) =="
+echo "== iris (colors for quickshell/kitty/hyprland/herdr/nautilus/zen/vesktop) =="
 link "$DOTFILES_DIR/iris" "$HOME/.config/iris/templates"
 
 if command -v systemctl &>/dev/null; then
