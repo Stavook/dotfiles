@@ -13,7 +13,6 @@ BarButton {
     readonly property int pct: Math.round(bat.percentage * 100)
     readonly property bool low: pct <= 15 && !charging
     readonly property string batteryIcon: charging ? "" : pct > 75 ? "" : pct > 50 ? "" : pct > 25 ? "" : ""
-    readonly property string brightnessIcon: Brightness.percent > 66 ? "" : Brightness.percent > 33 ? "" : ""
     readonly property string batteryTime: {
         const t = charging ? bat.timeToFull : bat.timeToEmpty;
         if (!t) return "";
@@ -23,13 +22,11 @@ BarButton {
 
     icon: ""
     onClicked: menu.toggle()
-    onScrolled: s => { if (Brightness.available) Brightness.change(-s) }
 
     Dropdown {
         id: menu
         anchorItem: root
         name: "system"
-        onOpenChanged: if (open) DisplayScale.refresh()
 
         TextMetrics { id: stepMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "Performance" }
         TextMetrics { id: pctMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "100%" }
@@ -48,32 +45,6 @@ BarButton {
                 value: KeyboardLayout.label
                 valueWidth: stepMetrics.advanceWidth
                 onPicked: i => KeyboardLayout.select(i)
-            }
-            SettingRow {
-                icon: ""
-                text: "Scale"
-                options: DisplayScale.labels
-                current: DisplayScale.index
-                value: DisplayScale.labels[DisplayScale.index]
-                valueWidth: stepMetrics.advanceWidth
-                onPicked: i => DisplayScale.set(i)
-            }
-            SettingRow {
-                id: brightRow
-                visible: Brightness.available
-                icon: root.brightnessIcon
-                value: Brightness.percent + "%"
-                valueWidth: pctMetrics.advanceWidth
-                onAdjusted: d => Brightness.set(Brightness.percent / 100 + d * 0.05)
-                Slider {
-                    value: Brightness.percent / 100
-                    cells: 15
-                    navigable: false
-                    implicitHeight: 14
-                    fill: brightRow.lit ? Theme.background : Theme.accent
-                    track: brightRow.lit ? Theme.alpha(Theme.background, 0.3) : Theme.alpha(Theme.foreground, 0.12)
-                    onMoved: v => Brightness.set(v)
-                }
             }
             SettingRow {
                 visible: root.hasBattery

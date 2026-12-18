@@ -12,9 +12,11 @@ BarButton {
     readonly property real mmHeight: mon.physicalHeight ?? 0
     readonly property string inches: mmWidth > 0 ? (Math.hypot(mmWidth, mmHeight) / 25.4).toFixed(1) + "\"" : "unknown"
     readonly property string dpi: mmWidth > 0 ? Math.round(mon.width / (mmWidth / 25.4)) : "unknown"
+    readonly property string brightnessIcon: Brightness.percent > 66 ? "\ue178" : Brightness.percent > 33 ? "\ue2b1" : "\ue299"
 
     icon: "\ue11d"
     onClicked: menu.toggle()
+    onScrolled: s => { if (Brightness.available) Brightness.change(-s) }
 
     Dropdown {
         id: menu
@@ -23,6 +25,7 @@ BarButton {
         onOpenChanged: if (open) { DisplayRate.refresh(); DisplayScale.refresh(); }
 
         TextMetrics { id: stepMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "Performance" }
+        TextMetrics { id: pctMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "100%" }
 
         ColumnLayout {
             width: Theme.menuWidth
@@ -63,6 +66,23 @@ BarButton {
                 value: DisplayScale.labels[DisplayScale.index]
                 valueWidth: stepMetrics.advanceWidth
                 onPicked: i => DisplayScale.set(i)
+            }
+            SettingRow {
+                id: brightRow
+                visible: Brightness.available
+                icon: root.brightnessIcon
+                value: Brightness.percent + "%"
+                valueWidth: pctMetrics.advanceWidth
+                onAdjusted: d => Brightness.set(Brightness.percent / 100 + d * 0.05)
+                Slider {
+                    value: Brightness.percent / 100
+                    cells: 15
+                    navigable: false
+                    implicitHeight: 14
+                    fill: brightRow.lit ? Theme.background : Theme.accent
+                    track: brightRow.lit ? Theme.alpha(Theme.background, 0.3) : Theme.alpha(Theme.foreground, 0.12)
+                    onMoved: v => Brightness.set(v)
+                }
             }
         }
     }
