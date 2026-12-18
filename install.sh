@@ -118,6 +118,11 @@ if command -v gsettings &>/dev/null; then
   echo "  set gsettings theme/icons/fonts"
 fi
 
+if command -v xdg-mime &>/dev/null && [ -f /usr/share/applications/org.gnome.Nautilus.desktop ]; then
+  xdg-mime default org.gnome.Nautilus.desktop inode/directory
+  echo "  set nautilus as the default for folders"
+fi
+
 if command -v kwriteconfig6 &>/dev/null; then
   kde_font="JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
   $set_icons && kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
