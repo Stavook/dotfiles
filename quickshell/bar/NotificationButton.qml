@@ -6,8 +6,7 @@ import qs.widgets
 
 BarButton {
     id: root
-    icon: Notifs.dnd ? "" : ""
-    text: Notifs.history.length > 0 ? Notifs.history.length : ""
+    icon: Notifs.unread > 0 ? "\ue42b" : Notifs.dnd ? "\ue05a" : "\ue059"
     tint: Notifs.dnd ? Theme.orange : Theme.foreground
     onClicked: m => {
         if (m.button === Qt.RightButton) Notifs.dnd = !Notifs.dnd;
@@ -34,7 +33,7 @@ BarButton {
         onOpenChanged: {
             root.now = Date.now();
             root.expandedId = -1;
-            if (!open) Notifs.markRead();
+            Notifs.markRead();
         }
         keyHandler: e => {
             if (e.key !== Qt.Key_Backspace) return false;
