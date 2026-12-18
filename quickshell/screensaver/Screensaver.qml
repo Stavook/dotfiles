@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -28,45 +27,8 @@ Scope {
         function stop(): void { root.stop() }
     }
 
-    readonly property var glyph: [
-        "..##########..",
-        ".############.",
-        "####......####",
-        "####......####",
-        "####..........",
-        "#####.........",
-        ".###########..",
-        "..###########.",
-        ".........#####",
-        "..........####",
-        "####......####",
-        "####......####",
-        ".############.",
-        "..##########.."
-    ]
-    readonly property int depth: 2
-    readonly property var pixels: {
-        const on = (x, y) => y >= 0 && y < glyph.length && x >= 0 && x < glyph[y].length && glyph[y][x] === "#";
-        const side = (x, y) => { for (let d = 1; d <= depth; d++) if (on(x - d, y - d)) return true; return false; };
-        const out = [];
-        const h = glyph.length, w = glyph[0].length;
-        for (let y = -1; y < h + depth + 1; y++)
-            for (let x = -1; x < w + depth + 1; x++) {
-                let kind = "";
-                if (on(x, y)) {
-                    if (!on(x, y - 1) || !on(x - 1, y)) kind = "lit";
-                    else if (!on(x, y + 1) || !on(x + 1, y)) kind = "shade";
-                    else kind = "body";
-                } else if (side(x, y)) kind = "side";
-                else {
-                    for (let dy = -1; dy <= 1 && !kind; dy++)
-                        for (let dx = -1; dx <= 1 && !kind; dx++)
-                            if (on(x + dx, y + dy) || side(x + dx, y + dy)) kind = "outline";
-                }
-                if (kind) out.push({ x: x + 1, y: y + 1, kind: kind });
-            }
-        return out;
-    }
+    function luma(c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
+    readonly property bool lightTheme: luma(Theme.background) > luma(Theme.foreground)
 
     Variants {
         model: Quickshell.screens
@@ -82,108 +44,32 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
 
-            Canvas {
-                id: rain
-                anchors.fill: parent
-                readonly property int cell: 18
-                readonly property string glyphs: "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF#$%&<>[]{}"
-                property var drops: []
-                renderStrategy: Canvas.Threaded
-
-                onWidthChanged: reset()
-                onAvailableChanged: reset()
-                function reset() {
-                    if (!available) return;
-                    const cols = Math.ceil(width / cell);
-                    drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -40));
-                    const ctx = getContext("2d");
-                    if (ctx) { ctx.fillStyle = "black"; ctx.fillRect(0, 0, width, height); }
-                }
-
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.fillStyle = "rgba(0, 0, 0, 0.10)";
-                    ctx.fillRect(0, 0, width, height);
-                    ctx.font = `bold ${cell - 4}px "${Theme.font}"`;
-                    for (let i = 0; i < drops.length; i++) {
-                        const y = drops[i] * cell;
-                        if (y >= 0) {
-                            const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
-                            ctx.fillStyle = Math.random() < 0.08 ? String(Theme.foreground) : String(Theme.accent);
-                            ctx.fillText(ch, i * cell, y);
-                        }
-                        if (y > height && Math.random() > 0.975) drops[i] = 0;
-                        else drops[i]++;
-                    }
-                }
+            ShaderEffect {
+                id: view
+                readonly property int pixel: 4
+                property real began: 0
+                property real time: 0
+                property vector2d grid: Qt.vector2d(Math.max(1, Math.ceil(win.width / pixel)), Math.max(1, Math.ceil(win.height / pixel)))
+                property color base: Qt.darker(root.lightTheme ? Theme.foreground : Theme.darkerBg, root.lightTheme ? 6 : 1)
+                property color accent: Theme.accent
+                property color hot: root.lightTheme ? Theme.background : Theme.foreground
+                property color cool: Theme.blue
+                property color dust: Theme.magenta
+                property color fur: Qt.hsva(Math.max(0, Theme.muted.hsvHue), Math.min(0.2, Theme.muted.hsvSaturation), 0.62, 1)
+                width: grid.x * pixel
+                height: grid.y * pixel
+                blending: false
+                fragmentShader: Qt.resolvedUrl("donkey.frag.qsb")
+                layer.enabled: root.active
+                layer.smooth: false
+                layer.textureSize: Qt.size(grid.x, grid.y)
 
                 Timer {
-                    interval: 60
+                    interval: 33
                     running: root.active
                     repeat: true
-                    onTriggered: rain.requestPaint()
-                }
-                Connections {
-                    target: root
-                    function onActiveChanged() { if (root.active) rain.reset() }
-                }
-            }
-
-            Column {
-                anchors.fill: parent
-                opacity: 0.25
-                spacing: 2
-                Repeater {
-                    model: Math.ceil(win.height / 4)
-                    Rectangle { width: win.width; height: 2; color: "black" }
-                }
-            }
-
-            Item {
-                id: art
-                readonly property int cell: 20
-                readonly property int span: 14 + root.depth + 2
-                property real fx: 0.5
-                property real fy: 0.45
-                property int glint: -100
-                width: span * cell
-                height: span * cell
-                x: fx * (win.width - width)
-                y: fy * (win.height - height)
-                Behavior on x { NumberAnimation { duration: 4000; easing.type: Easing.InOutSine } }
-                Behavior on y { NumberAnimation { duration: 4000; easing.type: Easing.InOutSine } }
-                Timer {
-                    interval: 20000; running: root.active; repeat: true
-                    onTriggered: { art.fx = 0.15 + Math.random() * 0.7; art.fy = 0.15 + Math.random() * 0.7; }
-                }
-                Timer {
-                    interval: 45; running: root.active; repeat: true
-                    onTriggered: art.glint = art.glint > art.span * 2 + 60 ? -4 : art.glint + 1
-                }
-
-                Repeater {
-                    model: root.pixels
-                    Rectangle {
-                        required property var modelData
-                        readonly property var p: modelData
-                        readonly property bool glinting: (p.kind === "body" || p.kind === "lit" || p.kind === "shade")
-                            && Math.abs(p.x + p.y - art.glint) <= 1
-                        x: p.x * art.cell
-                        y: p.y * art.cell
-                        width: art.cell
-                        height: art.cell
-                        color: "black"
-                        Rectangle {
-                            visible: parent.p.kind !== "outline"
-                            anchors.fill: parent
-                            anchors.margins: 1
-                            color: parent.glinting ? Theme.foreground
-                                 : parent.p.kind === "lit" ? Qt.lighter(Theme.accent, 1.35)
-                                 : parent.p.kind === "shade" ? Qt.darker(Theme.accent, 1.45)
-                                 : parent.p.kind === "side" ? Qt.darker(Theme.accent, 2.6)
-                                 : Theme.accent
-                        }
-                    }
+                    onRunningChanged: if (running) { view.began = Date.now(); view.time = 0; }
+                    onTriggered: view.time = (Date.now() - view.began) / 1000
                 }
             }
 

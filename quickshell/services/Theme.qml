@@ -22,6 +22,7 @@ Singleton {
     readonly property color green: c.green ?? "gray"
     readonly property color yellow: c.yellow ?? "gray"
     readonly property color blue: c.blue ?? "gray"
+    readonly property color magenta: c.magenta ?? "gray"
 
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "lucide"
