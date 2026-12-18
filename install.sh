@@ -52,7 +52,7 @@ LINKS_ONLY=false
 PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
-  kitty zsh fastfetch nautilus sddm
+  kitty zsh fastfetch nautilus nautilus-python sddm
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio rtkit cava
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
@@ -99,6 +99,7 @@ link "$DOTFILES_DIR/hypr/hyprland.lua"   "$HOME/.config/hypr/hyprland.lua"
 link "$DOTFILES_DIR/hypr/hypridle.conf"  "$HOME/.config/hypr/hypridle.conf"
 link "$DOTFILES_DIR/hypr/hypridle-desktop.conf" "$HOME/.config/hypr/hypridle-desktop.conf"
 link "$DOTFILES_DIR/hypr/toggle-hide.sh" "$HOME/.config/hypr/toggle-hide.sh"
+link "$DOTFILES_DIR/nautilus/minimal_bar.py" "$HOME/.local/share/nautilus-python/extensions/minimal_bar.py"
 link "$DOTFILES_DIR/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
 link "$DOTFILES_DIR/fonts/lucide.ttf" "$HOME/.local/share/fonts/lucide.ttf"
 
@@ -127,6 +128,17 @@ if command -v gsettings &>/dev/null && gsettings list-schemas | grep -x org.gnom
   gsettings set org.gnome.nautilus.preferences default-folder-viewer 'list-view'
   echo "  set nautilus to list view"
 fi
+
+bookmarks="$HOME/.config/gtk-3.0/bookmarks"
+for drive in /mnt/*/; do
+  drive="${drive%/}"
+  if mountpoint -q "$drive" && ! grep -qs "^file://$drive\( \|$\)" "$bookmarks"; then
+    name="$(basename "$drive")"
+    mkdir -p "$(dirname "$bookmarks")"
+    echo "file://$drive ${name^}" >> "$bookmarks"
+    echo "  added $drive to the nautilus sidebar"
+  fi
+done
 
 echo "== qt6ct =="
 if [ -e "$HOME/.config/qt6ct/qt6ct.conf" ]; then
