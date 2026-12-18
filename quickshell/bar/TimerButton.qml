@@ -7,7 +7,6 @@ BarButton {
     id: root
     icon: ""
     text: Timers.next ? Timers.format(Timers.left(Timers.next)) : ""
-    tint: Timers.anyDone ? Theme.red : Timers.next ? Theme.accent : Theme.foreground
     onClicked: menu.toggle()
 
     Dropdown {

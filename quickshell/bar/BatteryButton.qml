@@ -24,7 +24,7 @@ BarButton {
     visible: present
     icon: plugged ? "\ue054" : pct > 75 ? "\ue055" : pct > 50 ? "\ue057" : pct > 25 ? "\ue056" : "\ue053"
     text: pct + "%"
-    tint: low ? Theme.red : Theme.foreground
+    readonly property color tone: low ? Theme.red : Theme.foreground
     onClicked: menu.toggle()
 
     Process {
@@ -60,9 +60,9 @@ BarButton {
 
             MenuHeader {
                 icon: root.icon
-                iconColor: root.tint
+                iconColor: root.tone
                 title: root.status
-                Label { text: root.pct + "%"; color: root.tint; font.pixelSize: Theme.titleSize; font.bold: true }
+                Label { text: root.pct + "%"; color: root.tone; font.pixelSize: Theme.titleSize; font.bold: true }
             }
             Separator { Layout.topMargin: 10 }
             GridLayout {

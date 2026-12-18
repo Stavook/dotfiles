@@ -7,7 +7,6 @@ import qs.widgets
 BarButton {
     id: root
     icon: Notifs.unread > 0 ? "\ue42b" : Notifs.dnd ? "\ue05a" : "\ue059"
-    tint: Notifs.dnd ? Theme.orange : Theme.foreground
     onClicked: m => {
         if (m.button === Qt.RightButton) Notifs.dnd = !Notifs.dnd;
         else center.toggle();

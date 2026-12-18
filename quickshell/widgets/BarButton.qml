@@ -7,7 +7,6 @@ Item {
     property string icon: ""
     property string text: ""
     property color tint: Theme.foreground
-    property color hoverTint: tint
     property bool active: false
     property bool inMenu: false
     property int hpad: inMenu ? 8 : 6
@@ -48,14 +47,14 @@ Item {
             text: btn.icon
             size: btn.iconSize
             color: btn.inMenu && (btn.lit || btn.active) ? Theme.background
-                 : btn.hovered ? btn.hoverTint : btn.tint
+                 : btn.tint
             anchors.verticalCenter: parent.verticalCenter
         }
         Label {
             visible: btn.text !== ""
             text: (btn.icon !== "" ? " " : "") + btn.text
             color: btn.inMenu && (btn.lit || btn.active) ? Theme.background
-                 : btn.hovered ? btn.hoverTint : btn.tint
+                 : btn.tint
             font.pixelSize: btn.inMenu ? Theme.textSize : Theme.barFontSize
             anchors.verticalCenter: parent.verticalCenter
         }

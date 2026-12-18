@@ -11,7 +11,6 @@ Island {
 
     BarButton {
         icon: root.open ? "" : ""
-        tint: root.open ? Theme.orange : Theme.accent
         onClicked: root.open = !root.open
     }
 

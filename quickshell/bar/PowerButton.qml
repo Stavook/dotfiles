@@ -7,7 +7,6 @@ import qs.widgets
 BarButton {
     id: root
     icon: ""
-    hoverTint: Theme.orange
     Layout.rightMargin: 0
     onClicked: menu.toggle()
 
