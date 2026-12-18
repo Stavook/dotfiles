@@ -52,7 +52,7 @@ LINKS_ONLY=false
 PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
-  kitty zsh fastfetch nautilus sushi sddm
+  kitty zsh fastfetch nautilus sddm
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio rtkit cava
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
