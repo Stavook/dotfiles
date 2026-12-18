@@ -123,16 +123,6 @@ if command -v xdg-mime &>/dev/null && [ -f /usr/share/applications/org.gnome.Nau
   echo "  set nautilus as the default for folders"
 fi
 
-if command -v kwriteconfig6 &>/dev/null; then
-  kde_font="JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
-  $set_icons && kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
-  for key in font fixed menuFont toolBarFont; do
-    kwriteconfig6 --file kdeglobals --group General --key "$key" "$kde_font"
-  done
-  kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "${kde_font/,10,/,8,}"
-  echo "  set kdeglobals icon theme and fonts"
-fi
-
 echo "== qt6ct =="
 if [ -e "$HOME/.config/qt6ct/qt6ct.conf" ]; then
   echo "  already exists: $HOME/.config/qt6ct/qt6ct.conf"
@@ -206,7 +196,7 @@ fi
 iris_bin="$(command -v iris || echo "$HOME/.local/bin/iris")"
 if [ -x "$iris_bin" ] && [ ! -f "$HOME/.config/iris/apps.json" ]; then
   echo "== iris apps =="
-  for app in kitty gtk3 gtk4 herdr hyprland-lua icon-theme kde-colors localsend qt6ct zen vencord; do
+  for app in kitty gtk3 gtk4 herdr hyprland-lua icon-theme localsend qt6ct zen vencord; do
     "$iris_bin" enable "$app" || true
   done
 fi
