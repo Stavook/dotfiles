@@ -27,79 +27,61 @@ BarButton {
             return true;
         }
 
+        TextMetrics { id: timeMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "00:00" }
+
+        component TimerRow: Meter {
+            required property var modelData
+            readonly property var t: modelData
+            key: Timers.nameOf(t)
+            value: !t.done ? Timers.format(Timers.left(t)) : t.label !== "" ? Timers.short(Math.round(t.duration / 1000)) : ""
+            valueWidth: timeMetrics.advanceWidth
+            level: Timers.left(t) / (t.total ?? t.duration)
+            dim: t.done || t.paused
+            bar: !t.done
+            interactive: false
+            onActivated: {
+                Qt.callLater(menu.focusCursor);
+                Timers.toggle(t.id);
+            }
+            onAdjusted: d => {
+                Qt.callLater(menu.focusCursor);
+                Timers.extend(t.id, d * 60000);
+            }
+            onRemoved: {
+                Qt.callLater(menu.focusCursor);
+                Timers.remove(t.id);
+            }
+        }
+
         ColumnLayout {
             width: Theme.menuWidth
             spacing: 0
 
+            MenuHeader {
+                icon: "\ue1e0"
+                title: Timers.next ? Timers.nameOf(Timers.next) : "Timers"
+                Label {
+                    visible: Timers.next !== null
+                    text: Timers.next ? Timers.format(Timers.left(Timers.next)) : ""
+                    font.pixelSize: Theme.titleSize
+                    font.bold: true
+                }
+            }
+            Separator { Layout.topMargin: 10 }
             TextField {
                 id: entry
                 placeholder: "5m, 1h30, 90s tea"
+                Layout.leftMargin: 10
+                Layout.rightMargin: 10
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
                 onAccepted: t => {
                     if (!Timers.addText(t)) entry.text = t;
                 }
             }
-
-            Separator { visible: Timers.timers.length > 0; Layout.topMargin: 10 }
-
-            Repeater {
-                model: Timers.timers
-                delegate: Rectangle {
-                    id: row
-                    required property var modelData
-                    readonly property var t: modelData
-                    property bool navigable: true
-                    property bool kbFocus: false
-                    readonly property bool lit: kbFocus || rowMouse.containsMouse
-                    readonly property color tint: t.done ? Theme.red : t.paused ? Theme.muted : Theme.foreground
-                    readonly property real progress: t.duration > 0 ? 1 - Timers.left(t) / t.duration : 1
-                    function activate() { Timers.toggle(t.id) }
-                    function remove() {
-                        Timers.remove(t.id);
-                        Qt.callLater(menu.focusCursor);
-                    }
-
-                    Layout.fillWidth: true
-                    implicitHeight: 34
-                    color: lit ? Theme.alpha(tint, 0.9) : "transparent"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 10
-                        Label {
-                            text: row.t.label !== "" ? row.t.label : Timers.short(Math.round(row.t.duration / 1000))
-                            color: row.lit ? Theme.background : row.tint
-                            font.pixelSize: Theme.textSize
-                            Layout.preferredWidth: 90
-                        }
-                        Slider {
-                            navigable: false
-                            interactive: false
-                            implicitHeight: 14
-                            value: 1 - row.progress
-                            fill: row.lit ? Theme.background : row.t.paused ? Theme.muted : Theme.accent
-                            track: row.lit ? Theme.alpha(Theme.background, 0.25) : row.t.done ? Theme.alpha(Theme.red, 0.25) : Theme.alpha(Theme.foreground, 0.12)
-                        }
-                        Label {
-                            text: row.t.done ? "done" : Timers.format(Timers.left(row.t))
-                            color: row.lit ? Theme.background : row.tint
-                            font.pixelSize: Theme.textSize
-                            horizontalAlignment: Text.AlignRight
-                            Layout.preferredWidth: 64
-                        }
-                    }
-
-                    MouseArea {
-                        id: rowMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: m => m.button === Qt.RightButton ? row.remove() : row.activate()
-                    }
-                }
-            }
+            Repeater { model: Timers.running; delegate: TimerRow {} }
+            Separator { visible: Timers.finished.length > 0; Layout.topMargin: 6 }
+            Repeater { model: Timers.finished; delegate: TimerRow {} }
         }
     }
 }

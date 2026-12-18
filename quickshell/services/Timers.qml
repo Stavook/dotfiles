@@ -18,13 +18,18 @@ Singleton {
     readonly property string sound: "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
 
     readonly property var active: timers.filter(t => !t.done && !t.paused)
-    readonly property bool anyDone: timers.some(t => t.done)
+    readonly property var running: timers.filter(t => !t.done)
+    readonly property var finished: timers.filter(t => t.done).sort((a, b) => b.end - a.end)
     readonly property var next: active.length ? active.reduce((a, b) => a.end < b.end ? a : b) : null
 
     function left(t) {
         if (t.done) return 0;
         if (t.paused) return t.remaining;
         return Math.max(0, t.end - now);
+    }
+
+    function nameOf(t) {
+        return t.label !== "" ? t.label : short(Math.round(t.duration / 1000));
     }
 
     function format(ms) {
@@ -78,12 +83,13 @@ Singleton {
             id: Date.now() + Math.random(),
             label: label ?? "",
             duration: seconds * 1000,
+            total: seconds * 1000,
             end: Date.now() + seconds * 1000,
             remaining: seconds * 1000,
             paused: false,
             done: false
         };
-        timers = [...timers, t];
+        timers = [...timers.filter(o => !o.done || o.label !== t.label || o.duration !== t.duration), t];
         save();
     }
 
@@ -94,9 +100,17 @@ Singleton {
 
     function toggle(id) {
         update(id, t => {
-            if (t.done) return { done: false, paused: false, end: Date.now() + t.duration, remaining: t.duration };
+            if (t.done) return { done: false, paused: false, end: Date.now() + t.duration, remaining: t.duration, total: t.duration };
             if (t.paused) return { paused: false, end: Date.now() + t.remaining };
             return { paused: true, remaining: Math.max(0, t.end - Date.now()) };
+        });
+    }
+
+    function extend(id, ms) {
+        update(id, t => {
+            const left = t.paused ? t.remaining : t.end - Date.now();
+            if (t.done || left + ms <= 0) return {};
+            return { end: t.end + ms, remaining: t.remaining + ms, total: (t.total ?? t.duration) + ms };
         });
     }
 
@@ -106,7 +120,7 @@ Singleton {
     }
 
     function finish(t) {
-        const name = t.label !== "" ? t.label : short(Math.round(t.duration / 1000));
+        const name = nameOf(t);
         const quoted = "'" + name.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
         Quickshell.execDetached(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
             "--object-path", "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify",
