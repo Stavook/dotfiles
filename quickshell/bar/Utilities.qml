@@ -29,9 +29,10 @@ Island {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
             Tray { barWindow: root.barWindow }
+            ShareButton {}
             Loader { source: "LampButton.qml" }
             NotificationButton {}
-            ShareButton {}
+            TimerButton {}
         }
     }
 }

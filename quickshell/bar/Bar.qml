@@ -43,7 +43,6 @@ PanelWindow {
             Media {}
             Utilities { barWindow: bar }
             Island {
-                TimerButton {}
                 WeatherButton {}
                 NetworkButton {}
                 AudioButton {}
