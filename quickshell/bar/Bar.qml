@@ -14,7 +14,7 @@ PanelWindow {
     anchors { top: true; left: true; right: true }
     implicitHeight: Theme.barHeight
     exclusiveZone: Theme.barHeight
-    color: Theme.alpha(Theme.background, 0.8)
+    color: Theme.background
 
     IdleInhibitor {
         window: bar
