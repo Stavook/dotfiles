@@ -56,7 +56,7 @@ hl.config({
         gaps_in  = 5,
         gaps_out = { top = 4, right = 6, bottom = 4, left = 6 },
 
-        border_size = 1,
+        border_size = 2,
 
         resize_on_border = false,
 
