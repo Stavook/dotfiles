@@ -48,6 +48,8 @@ grub_cfg="# Written by dotfiles/system/apply.sh, edit system/hosts/*.conf instea
 GRUB_TIMEOUT=$GRUB_TIMEOUT
 GRUB_TIMEOUT_STYLE=$GRUB_TIMEOUT_STYLE
 GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE\""
+[ -z "$GRUB_TOP_LEVEL" ] || grub_cfg+="
+GRUB_TOP_LEVEL=$GRUB_TOP_LEVEL"
 if put "$grub_cfg" /etc/default/grub.d/99-dotfiles.cfg; then
     run grub-mkconfig -o /boot/grub/grub.cfg
 fi
