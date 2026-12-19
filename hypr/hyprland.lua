@@ -251,7 +251,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { description
 
 hl.layer_rule({
     name  = "blur-quickshell",
-    match = { namespace = "^quickshell-notifications$" },
+    match = { namespace = "^quickshell-(bar|notifications)$" },
     blur  = true,
     ignore_alpha = 0.3,
 })
