@@ -45,7 +45,8 @@ Singleton {
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/iris-quickshell-colors.json"
+        path: Quickshell.env("GREETER_DATA") ? Quickshell.env("GREETER_DATA") + "/colors.json"
+                                             : Quickshell.env("HOME") + "/.cache/iris-quickshell-colors.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

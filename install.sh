@@ -227,6 +227,11 @@ if ! $LINKS_ONLY; then
     echo "== login screen =="
     "$DOTFILES_DIR/sddm/setup.sh"
   fi
+
+  if systemctl is-enabled greetd &>/dev/null; then
+    echo "== login screen (greetd) =="
+    "$DOTFILES_DIR/greeter/setup.sh"
+  fi
 fi
 
 echo ""
