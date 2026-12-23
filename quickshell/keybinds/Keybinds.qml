@@ -41,7 +41,7 @@ PanelWindow {
     function keyName(k) {
         const map = { "mouse:272": "LMB drag", "mouse:273": "RMB drag", "mouse_down": "Scroll ↓", "mouse_up": "Scroll ↑",
                       "left": "←", "right": "→", "up": "↑", "down": "↓", "ESCAPE": "Esc", "SPACE": "Space",
-                      "PAGE_UP": "PgUp", "PAGE_DOWN": "PgDn" };
+                      "PAGE_UP": "PgUp", "PAGE_DOWN": "PgDn", "comma": "," };
         if (map[k]) return map[k];
         return k.startsWith("XF86") ? k.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2") : k;
     }
