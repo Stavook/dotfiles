@@ -11,6 +11,7 @@ Rectangle {
     property bool bar: true
     property bool interactive: true
     property real valueWidth: 0
+    property alias cellColor: slider.cellColor
     property bool navigable: true
     property bool kbFocus: false
     readonly property bool lit: kbFocus || mouse.containsMouse
@@ -50,7 +51,9 @@ Rectangle {
             Layout.preferredWidth: meter.bar ? 86 : -1
         }
         Slider {
+            id: slider
             visible: meter.bar
+            scrollable: false
             value: meter.level
             cells: 12
             navigable: false

@@ -27,7 +27,7 @@ BarButton {
             return true;
         }
 
-        TextMetrics { id: timeMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: "00:00" }
+        TextMetrics { id: timeMetrics; font.family: Theme.font; font.pixelSize: Theme.textSize; text: Timers.running.some(t => (t.total ?? t.duration) >= 3600000) ? "0:00:00" : "00:00" }
 
         component TimerRow: Meter {
             required property var modelData
@@ -68,13 +68,12 @@ BarButton {
                 }
             }
             Separator { Layout.topMargin: 10 }
-            TextField {
+            StatField {
                 id: entry
+                key: "new"
+                keyWidth: 86
+                implicitHeight: 34
                 placeholder: "5m, 1h30, 90s tea"
-                Layout.leftMargin: 10
-                Layout.rightMargin: 10
-                Layout.topMargin: 6
-                Layout.bottomMargin: 6
                 onAccepted: t => {
                     if (!Timers.addText(t)) entry.text = t;
                 }

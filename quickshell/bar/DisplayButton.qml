@@ -12,7 +12,6 @@ BarButton {
     readonly property real mmHeight: mon.physicalHeight ?? 0
     readonly property string inches: mmWidth > 0 ? (Math.hypot(mmWidth, mmHeight) / 25.4).toFixed(1) + "\"" : "unknown"
     readonly property string dpi: mmWidth > 0 ? Math.round(mon.width / (mmWidth / 25.4)) : "unknown"
-    readonly property var levels: Array.from({ length: 20 }, (_, i) => (i + 1) * 5)
 
     icon: "\ue11d"
     onClicked: menu.toggle()
@@ -33,20 +32,20 @@ BarButton {
                 title: root.mon.model || root.mon.name || "display"
             }
             Separator { Layout.topMargin: 10 }
+            Meter {
+                visible: Brightness.available
+                key: "brt"
+                value: Brightness.percent + "%"
+                level: Brightness.percent / 100
+                onMoved: v => Brightness.set(v)
+                onAdjusted: d => Brightness.set(Brightness.percent / 100 + d * 0.05)
+            }
+            Separator { visible: Brightness.available; Layout.topMargin: 6 }
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 0
                 rowSpacing: 0
-                StatStep {
-                    visible: Brightness.available
-                    Layout.columnSpan: 2
-                    key: "brt"
-                    value: Brightness.percent + "%"
-                    options: root.levels
-                    current: Math.max(0, Math.round(Brightness.percent / 5) - 1)
-                    onPicked: i => Brightness.set(root.levels[i] / 100)
-                }
                 StatStep {
                     key: "rate"
                     value: DisplayRate.labels[DisplayRate.index] ?? "…"
