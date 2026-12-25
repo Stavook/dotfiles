@@ -29,14 +29,6 @@ BarButton {
                 columnSpacing: 0
                 rowSpacing: 0
                 StatStep {
-                    Layout.columnSpan: 2
-                    key: "lang"
-                    value: KeyboardLayout.name
-                    options: KeyboardLayout.layouts
-                    current: KeyboardLayout.index
-                    onPicked: i => KeyboardLayout.select(i)
-                }
-                StatStep {
                     key: "wait"
                     value: InputOptions.values.repeat_delay + " ms"
                     options: InputOptions.delays
@@ -49,6 +41,14 @@ BarButton {
                     options: InputOptions.repeats
                     current: InputOptions.repeats.indexOf(InputOptions.values.repeat_rate)
                     onPicked: i => InputOptions.set("repeat_rate", InputOptions.repeats[i])
+                }
+                StatStep {
+                    Layout.columnSpan: 2
+                    key: "lang"
+                    value: KeyboardLayout.name
+                    options: KeyboardLayout.layouts
+                    current: KeyboardLayout.index
+                    onPicked: i => KeyboardLayout.select(i)
                 }
             }
         }
