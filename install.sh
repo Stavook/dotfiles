@@ -52,12 +52,12 @@ LINKS_ONLY=false
 PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
-  kitty zsh fastfetch nautilus nautilus-python sddm
+  kitty zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch nautilus nautilus-python sddm
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio rtkit cava
   qt6ct qt5-wayland qt6-wayland
   ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
   upower git base-devel
-  syncthing keepassxc
+  syncthing keepassxc spotify-launcher
 )
 AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git yaru-icon-theme)
 
@@ -183,6 +183,20 @@ link "$DOTFILES_DIR/herdr/mods/keybinds" "$HOME/.config/herdr-app/mods/keybinds"
 echo "== zsh =="
 link "$DOTFILES_DIR/zsh/.zshrc"    "$HOME/.zshrc"
 link "$DOTFILES_DIR/zsh/.p10k.zsh" "$HOME/.p10k.zsh"
+omz="$HOME/.oh-my-zsh"
+if ! $LINKS_ONLY && [ ! -d "$omz" ]; then
+  git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$omz"
+fi
+if [ -d "$omz" ]; then
+  for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    [ -e "$omz/custom/plugins/$plugin" ] || link "/usr/share/zsh/plugins/$plugin" "$omz/custom/plugins/$plugin"
+  done
+  link /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme "$omz/custom/themes/powerlevel10k/powerlevel10k.zsh-theme"
+fi
+if ! $LINKS_ONLY && [[ "$(getent passwd "$USER" | cut -d: -f7)" != */zsh ]]; then
+  sudo chsh -s /usr/bin/zsh "$USER"
+  echo "  zsh is the login shell from the next login"
+fi
 
 echo "== zen browser =="
 zen_profiles_ini="$HOME/.config/zen/profiles.ini"
