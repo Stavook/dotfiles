@@ -19,14 +19,14 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredWidth: Theme.menuWidth / 2
-    implicitHeight: stat.implicitHeight
+    implicitHeight: Theme.rowHeight
     color: lit ? Theme.alpha(Theme.foreground, 0.9) : "transparent"
 
     Stat {
         id: stat
         anchors.fill: parent
         keyColor: root.lit ? Theme.background : Theme.muted
-        valueColor: root.lit ? Theme.background : Theme.foreground
+        valueColor: root.lit ? Theme.background : root.navigable ? Theme.accent : Theme.foreground
     }
 
     MouseArea {
