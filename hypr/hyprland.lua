@@ -25,6 +25,16 @@ if modeFile then
     modeFile:close()
 end
 
+local input = { sensitivity = 0, accel_profile = "adaptive", repeat_rate = 25, repeat_delay = 600 }
+local inputFile = io.open(os.getenv("HOME") .. "/.local/state/hypr/input")
+if inputFile then
+    for line in inputFile:lines() do
+        local key, value = line:match("^(%S+) (%S+)$")
+        if key and input[key] ~= nil then input[key] = tonumber(value) or value end
+    end
+    inputFile:close()
+end
+
 hl.monitor({
     output   = "",
     mode     = monitorMode,
@@ -155,7 +165,10 @@ hl.config({
 
         follow_mouse = 1,
 
-        sensitivity = 0,
+        sensitivity   = input.sensitivity,
+        accel_profile = input.accel_profile,
+        repeat_rate   = input.repeat_rate,
+        repeat_delay  = input.repeat_delay,
 
         touchpad = {
             natural_scroll = false,
@@ -211,7 +224,8 @@ hl.bind(mainMod .. " + N", qsMenu("notifications"), { description = "Shell: Noti
 hl.bind(mainMod .. " + I", qsMenu("network"), { description = "Shell: Network (internet)" })
 hl.bind(mainMod .. " + P", qsMenu("power"), { description = "Shell: Power menu" })
 hl.bind(mainMod .. " + SHIFT + L", qsMenu("lamp"), { description = "Shell: Lamp" })
-hl.bind(mainMod .. " + comma", qsMenu("system"), { description = "Shell: System" })
+hl.bind(mainMod .. " + M", qsMenu("mouse"), { description = "Shell: Mouse" })
+hl.bind(mainMod .. " + SHIFT + K", qsMenu("keyboard"), { description = "Shell: Keyboard" })
 if hasBluetooth then
     hl.bind(mainMod .. " + SHIFT + B", qsMenu("bluetooth"), { description = "Shell: Bluetooth" })
 end

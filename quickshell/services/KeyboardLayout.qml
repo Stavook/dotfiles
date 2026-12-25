@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
     property string label: ""
+    property string name: ""
     property var layouts: []
     property int index: -1
 
@@ -37,6 +38,7 @@ Singleton {
                     root.layouts = main.layout.split(",").map(c => root.shorten(c.trim()));
                     root.index = main.active_layout_index;
                     root.label = root.layouts[root.index] ?? "";
+                    root.name = main.active_keymap;
                 } catch (e) {}
             }
         }

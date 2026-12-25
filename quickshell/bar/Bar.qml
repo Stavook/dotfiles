@@ -49,7 +49,8 @@ PanelWindow {
                 AudioButton {}
                 DisplayButton {}
                 BatteryButton {}
-                SystemButton {}
+                MouseButton {}
+                KeyboardButton {}
                 PowerButton {}
             }
         }
