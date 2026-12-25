@@ -11,11 +11,11 @@ BarButton {
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+        .sort((a, b) => a.name.localeCompare(b.name))
 
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool micMuted: source?.audio?.muted ?? true
 
-    readonly property var others: sinks.filter(n => n !== sink)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream && n.audio)
     readonly property var apps: {
         const out = [];
@@ -94,16 +94,15 @@ BarButton {
                     nodes: root.apps.find(a => a.name === modelData)?.nodes ?? []
                 }
             }
-            Separator { visible: root.others.length > 0; Layout.topMargin: 6 }
-            Repeater {
-                model: root.others
-                delegate: MenuRow {
-                    required property var modelData
-                    icon: "\ue166"
-                    iconSize: Theme.textSize
-                    text: root.nameOf(modelData)
-                    onClicked: Pipewire.preferredDefaultAudioSink = modelData
-                }
+            Separator { visible: out.visible; Layout.topMargin: 6 }
+            StatStep {
+                id: out
+                visible: root.sinks.length > 1
+                key: "out"
+                value: root.nameOf(root.sink)
+                options: root.sinks
+                current: root.sinks.indexOf(root.sink)
+                onPicked: i => Pipewire.preferredDefaultAudioSink = root.sinks[i]
             }
         }
     }
