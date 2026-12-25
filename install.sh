@@ -72,11 +72,16 @@ if ! $LINKS_ONLY; then
     command -v "$helper" &>/dev/null && { aur="$helper"; break; }
   done
   if [ -z "$aur" ]; then
-    echo "  no AUR helper, building yay-bin"
-    build="$(mktemp -d)"
-    git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$build/yay-bin"
-    (cd "$build/yay-bin" && makepkg -si --noconfirm)
-    rm -rf "$build"
+    if pacman -Si yay &>/dev/null; then
+      sudo pacman -S --needed --noconfirm yay
+    else
+      echo "  no AUR helper, building yay-bin"
+      build="$(mktemp -d)"
+      git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$build/yay-bin"
+      (cd "$build/yay-bin" && makepkg --noconfirm)
+      sudo pacman -U --noconfirm "$build"/yay-bin/yay-bin-[0-9]*.pkg.tar.*
+      rm -rf "$build"
+    fi
     aur="yay"
   fi
   "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
