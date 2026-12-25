@@ -1,16 +1,17 @@
-local hostnameFile = io.open("/etc/hostname", "r")
-local hostname = hostnameFile:read("*l")
-hostnameFile:close()
-local isDesktop = hostname == "st4v-pc"
+local function exists(path)
+    local file = io.open(path)
+    if file then file:close() end
+    return file ~= nil
+end
 
-local monitorMode = isDesktop and "2560x1080@75" or "preferred"
+local hasBattery = exists("/sys/class/power_supply/BAT0") or exists("/sys/class/power_supply/BAT1")
+local hasBluetooth = exists("/sys/class/bluetooth/hci0") or exists("/sys/class/bluetooth/hci1")
 
-local igpuLink = io.open("/dev/dri/amd-igpu")
-if not isDesktop and igpuLink then
-    igpuLink:close()
+if exists("/dev/dri/amd-igpu") then
     hl.env("AQ_DRM_DEVICES", "/dev/dri/amd-igpu")
 end
 
+local monitorMode = "preferred"
 local monitorScale = "auto"
 local scaleFile = io.open(os.getenv("HOME") .. "/.local/state/hypr/scale")
 if scaleFile then
@@ -39,7 +40,7 @@ local menu        = "qs ipc call launcher toggle"
 hl.on("hyprland.start", function ()
   hl.exec_cmd("dbus-update-activation-environment --systemd GTK_THEME=Adwaita:dark && systemctl --user restart xdg-desktop-portal-gtk")
   hl.exec_cmd("hyprpaper")
-  hl.exec_cmd(isDesktop and "hypridle -c ~/.config/hypr/hypridle-desktop.conf" or "hypridle")
+  hl.exec_cmd(hasBattery and "hypridle" or "hypridle -c ~/.config/hypr/hypridle-desktop.conf")
   hl.exec_cmd("qs")
   hl.exec_cmd("corectrl --minimize-systray")
   hl.exec_cmd("keepassxc --minimized")
@@ -211,8 +212,10 @@ hl.bind(mainMod .. " + I", qsMenu("network"), { description = "Shell: Network (i
 hl.bind(mainMod .. " + P", qsMenu("power"), { description = "Shell: Power menu" })
 hl.bind(mainMod .. " + SHIFT + L", qsMenu("lamp"), { description = "Shell: Lamp" })
 hl.bind(mainMod .. " + comma", qsMenu("system"), { description = "Shell: System" })
-if not isDesktop then
+if hasBluetooth then
     hl.bind(mainMod .. " + SHIFT + B", qsMenu("bluetooth"), { description = "Shell: Bluetooth" })
+end
+if hasBattery then
     hl.bind(mainMod .. " + SHIFT + P", qsMenu("battery"), { description = "Shell: Battery" })
 end
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("localsend"), { description = "Shell: Send files (LocalSend)" })

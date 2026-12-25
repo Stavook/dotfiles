@@ -2,17 +2,11 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HOST="$(cat /etc/hostname)"
 CHECK=false
 [ "${1:-}" = "--check" ] && CHECK=true
 
-source "$DIR/hosts/default.conf"
-if [ -f "$DIR/hosts/$HOST.conf" ]; then
-    source "$DIR/hosts/$HOST.conf"
-    echo "Host $HOST: using hosts/$HOST.conf"
-else
-    echo "Host $HOST: no hosts/$HOST.conf, using defaults only"
-fi
+source "$DIR/settings.conf"
+source "$DIR/detect.sh"
 
 CHANGES=0
 run() {
@@ -34,8 +28,11 @@ put() {
 
 echo "== packages =="
 missing=()
+new_ufw=false
 for pkg in "${PACKAGES[@]}"; do
-    pacman -Q "$pkg" &>/dev/null || missing+=("$pkg")
+    pacman -Q "$pkg" &>/dev/null && continue
+    missing+=("$pkg")
+    [ "$pkg" != ufw ] || new_ufw=true
 done
 if [ "${#missing[@]}" -gt 0 ]; then
     run pacman -S --needed --noconfirm "${missing[@]}"
@@ -44,7 +41,7 @@ else
 fi
 
 echo "== boot (GRUB) =="
-grub_cfg="# Written by dotfiles/system/apply.sh, edit system/hosts/*.conf instead.
+grub_cfg="# Written by dotfiles/system/apply.sh, edit system/settings.conf instead.
 GRUB_TIMEOUT=$GRUB_TIMEOUT
 GRUB_TIMEOUT_STYLE=$GRUB_TIMEOUT_STYLE
 GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE\""
@@ -61,20 +58,19 @@ systemctl is-enabled earlyoom &>/dev/null || run systemctl enable --now earlyoom
 
 echo "== swapfile =="
 if [ -n "$SWAPFILE" ]; then
-    if [ ! -f "$SWAPFILE" ]; then
-        run mkswap --file "$SWAPFILE" --size "$SWAPSIZE"
-    else
-        echo "  exists: $SWAPFILE"
-    fi
+    echo "  found: $SWAPFILE"
     if ! grep -q "^$SWAPFILE " /etc/fstab; then
         run sh -c "echo '$SWAPFILE none swap defaults,pri=10 0 0' >> /etc/fstab"
     fi
     swapon --show=NAME --noheadings | grep -qx "$SWAPFILE" || run swapon -p 10 "$SWAPFILE"
 else
-    echo "  none for this host (zram only)"
+    echo "  no /mnt/*/swapfile, zram only"
 fi
 
 echo "== snapshots (snapper) =="
+if [ ! -f /etc/snapper/configs/root ] && [ ! -e /.snapshots ] && [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
+    run snapper -c root create-config /
+fi
 if [ -f /etc/snapper/configs/root ]; then
     want="NUMBER_LIMIT=\"$SNAPPER_LIMIT\" NUMBER_LIMIT_IMPORTANT=\"$SNAPPER_LIMIT\" TIMELINE_CREATE=\"no\""
     ok=true
@@ -85,7 +81,7 @@ if [ -f /etc/snapper/configs/root ]; then
         run snapper -c root set-config "NUMBER_LIMIT=$SNAPPER_LIMIT" "NUMBER_LIMIT_IMPORTANT=$SNAPPER_LIMIT" TIMELINE_CREATE=no
     fi
 else
-    echo "  no snapper config for / (create one with: sudo snapper -c root create-config /)"
+    echo "  no snapper config for /"
 fi
 
 echo "== package cache (paccache) =="
@@ -110,8 +106,15 @@ done
 for unit in "${ENABLE_UNITS[@]}"; do
     if systemctl is-enabled "$unit" &>/dev/null; then echo "  on: $unit"; else run systemctl enable --now "$unit"; fi
 done
+for unit in "${BOOT_UNITS[@]}"; do
+    if systemctl is-enabled "$unit" &>/dev/null; then echo "  on: $unit"; else run systemctl enable "$unit"; fi
+done
 
 echo "== firewall (ufw) =="
+if $new_ufw; then
+    run systemctl enable ufw
+    run ufw --force enable || echo "  could not start ufw, reboot and re-run"
+fi
 if command -v ufw &>/dev/null && grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null; then
     if grep -qs -- '--dport 53317 -j ACCEPT' /etc/ufw/user.rules /etc/ufw/user6.rules; then
         run ufw delete allow 53317
@@ -146,8 +149,7 @@ else
 fi
 
 echo "== TLP (laptop) =="
-if command -v tlp &>/dev/null; then
-    pacman -Q tlp-pd &>/dev/null || run pacman -S --needed --noconfirm tlp-pd
+if $LAPTOP; then
     tlp_changed=false
     put "$(cat "$DIR/../tlp/01-profiles.conf")" /etc/tlp.d/01-profiles.conf && tlp_changed=true
     if [ -n "$TLP_PM_DISABLE" ]; then
@@ -161,7 +163,7 @@ if command -v tlp &>/dev/null; then
     systemctl is-enabled tlp-pd &>/dev/null || run systemctl enable --now tlp-pd
     $tlp_changed && run tlp start
 else
-    echo "  tlp not installed, skipped"
+    echo "  no battery, skipped"
 fi
 
 echo "== hybrid GPU (dGPU power-off) =="
@@ -185,7 +187,7 @@ Section \"Device\"
     BusID \"$IGPU_BUSID\"
 EndSection" /etc/X11/xorg.conf.d/10-igpu-only.conf || true
 else
-    echo "  not a hybrid GPU host, skipped"
+    echo "  no AMD + NVIDIA laptop graphics, skipped"
 fi
 
 echo ""
