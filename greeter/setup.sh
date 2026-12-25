@@ -24,11 +24,13 @@ pacman -Q greetd &>/dev/null || sudo pacman -S --needed --noconfirm greetd
 
 put "$ROOT/greeter/config.toml" /etc/greetd/config.toml
 put "$ROOT/greeter/hyprland.lua" /etc/greetd/hyprland.lua
-for file in greeter.qml services/Theme.qml widgets/LoginFace.qml widgets/Label.qml; do
+cd "$ROOT/quickshell"
+for file in greeter.qml services/Theme.qml widgets/{Label,LoginFace,LoginActions,ShadowText}.qml; do
     put "$ROOT/quickshell/$file" "/etc/greetd/greeter/$file"
 done
 
 [ "$(stat -c %U "$data" 2>/dev/null)" = "$USER" ] || sudo install -d -m755 -o "$USER" "$data"
+[ -d /var/cache/iris-greeter ] || sudo install -d -m755 -o greeter -g greeter /var/cache/iris-greeter
 "$ROOT/iris/greeter/post-apply.sh"
 
 if [ "${1:-}" = "--enable" ]; then

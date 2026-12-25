@@ -13,28 +13,40 @@ ShellRoot {
     property string notice: ""
     property string pending: ""
     property bool busy: false
+    property bool granted: false
+    readonly property var actions: [
+        { text: "Suspend", command: ["systemctl", "suspend"] },
+        { text: "Reboot", command: ["systemctl", "reboot"] },
+        { text: "Shut down", command: ["systemctl", "poweroff"] }
+    ]
 
-    readonly property string user: {
-        const people = passwd.text().split("\n").map(line => line.split(":"))
-            .filter(p => p.length === 7 && p[2] >= 1000 && p[2] < 60000 && !/(nologin|false)$/.test(p[6]))
-            .sort((a, b) => a[2] - b[2]);
-        return people.length > 0 ? people[0][0] : "";
+    readonly property var users: passwd.text().split("\n").map(line => line.split(":"))
+        .filter(p => p.length === 7 && p[2] >= 1000 && p[2] < 60000 && !/(nologin|false)$/.test(p[6]))
+        .sort((a, b) => a[2] - b[2])
+        .map(p => p[0])
+    property string user: ""
+
+    Component.onCompleted: {
+        const before = last.text().trim();
+        user = users.includes(before) ? before : users[0] ?? "";
     }
 
     function login(password) {
         if (busy || password === "") return;
-        if (!Greetd.available) {
-            error = "Preview only, Esc closes it";
-            return;
-        }
         busy = true;
         error = "";
+        if (!Greetd.available) {
+            rehearsal.right = password === "open";
+            rehearsal.start();
+            return;
+        }
         notice = "";
         pending = password;
         Greetd.createSession(user);
     }
 
     function fail(message) {
+        granted = false;
         busy = false;
         pending = "";
         error = message;
@@ -42,13 +54,21 @@ ShellRoot {
 
     function run(command) {
         if (Greetd.available) Quickshell.execDetached(command);
-        else error = "Preview only, Esc closes it";
+        else console.info("preview, not running:", command.join(" "));
     }
 
     FileView {
         id: passwd
         path: "/etc/passwd"
         blockLoading: true
+    }
+
+    FileView {
+        id: last
+        path: Quickshell.env("GREETER_STATE") ? Quickshell.env("GREETER_STATE") + "/last-user" : ""
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
     }
 
     Connections {
@@ -65,8 +85,36 @@ ShellRoot {
         function onAuthFailure(message) { root.fail(root.notice || "Wrong password") }
         function onError(message) { root.fail("Login failed") }
         function onReadyToLaunch() {
+            last.setText(root.user + "\n");
+            root.granted = true;
+            departure.start();
+        }
+    }
+
+    Timer {
+        id: departure
+        interval: 450
+        onTriggered: {
+            if (!Greetd.available) {
+                Qt.quit();
+                return;
+            }
             Greetd.launch(["start-hyprland"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=Hyprland",
                                                "XDG_SESSION_DESKTOP=Hyprland", "DESKTOP_SESSION=hyprland"]);
+        }
+    }
+
+    Timer {
+        id: rehearsal
+        property bool right: false
+        interval: 900
+        onTriggered: {
+            if (!right) {
+                root.fail("Wrong password");
+                return;
+            }
+            root.granted = true;
+            departure.start();
         }
     }
 
@@ -84,68 +132,19 @@ ShellRoot {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
             LoginFace {
-                id: face
                 anchors.fill: parent
                 wallpaper: Quickshell.env("GREETER_DATA") + "/wallpaper"
                 user: root.user
+                users: root.users
+                actions: root.actions
                 error: root.error
                 busy: root.busy
-                below: actions.count > 0 ? actions.itemAt(0) : null
+                granted: root.granted
                 onSubmitted: password => root.login(password)
                 onEdited: root.error = ""
+                onChose: name => { root.error = ""; root.user = name; }
+                onRan: command => root.run(command)
                 onCancelled: if (!Greetd.available) Qt.quit()
-            }
-
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 40
-                spacing: 10
-
-                Repeater {
-                    id: actions
-                    model: [
-                        { text: "Suspend", command: ["systemctl", "suspend"] },
-                        { text: "Reboot", command: ["systemctl", "reboot"] },
-                        { text: "Shut down", command: ["systemctl", "poweroff"] }
-                    ]
-
-                    Rectangle {
-                        id: action
-                        required property var modelData
-                        required property int index
-                        readonly property bool lit: activeFocus || mouse.containsMouse
-
-                        implicitWidth: label.implicitWidth + 20
-                        implicitHeight: 34
-                        color: lit ? Theme.foreground : "transparent"
-
-                        KeyNavigation.left: index > 0 ? actions.itemAt(index - 1) : null
-                        KeyNavigation.right: index < actions.count - 1 ? actions.itemAt(index + 1) : null
-                        KeyNavigation.tab: KeyNavigation.right
-                        KeyNavigation.backtab: KeyNavigation.left
-                        Keys.onUpPressed: face.focusField()
-                        Keys.onEscapePressed: face.focusField()
-                        Keys.onReturnPressed: root.run(modelData.command)
-                        Keys.onEnterPressed: root.run(modelData.command)
-
-                        Label {
-                            id: label
-                            anchors.centerIn: parent
-                            text: action.modelData.text.toUpperCase()
-                            font.pixelSize: Theme.labelSize
-                            font.letterSpacing: 1
-                            color: action.lit ? Theme.background : Theme.dimFg
-                        }
-
-                        MouseArea {
-                            id: mouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: root.run(action.modelData.command)
-                        }
-                    }
-                }
             }
         }
     }

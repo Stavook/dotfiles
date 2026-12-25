@@ -63,7 +63,6 @@ Scope {
             LoginFace {
                 anchors.fill: parent
                 wallpaper: root.wallpaper
-                user: Quickshell.env("USER")
                 error: root.error
                 busy: root.busy
                 onSubmitted: password => root.tryUnlock(password)
