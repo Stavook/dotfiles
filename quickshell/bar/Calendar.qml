@@ -9,13 +9,6 @@ ColumnLayout {
     property int offset: 0
     readonly property date shown: new Date(now.getFullYear(), now.getMonth() + offset, 1)
     spacing: 0
-    focus: true
-
-    Keys.onPressed: e => {
-        if (e.key === Qt.Key_Left) offset--;
-        else if (e.key === Qt.Key_Right) offset++;
-        else if (e.key === Qt.Key_Backspace) offset = 0;
-    }
 
     MenuHeader {
         icon: "\ue063"
