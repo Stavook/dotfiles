@@ -11,7 +11,7 @@ RowLayout {
     readonly property bool full: hover.hovered && valueLabel.implicitWidth > width - 72
     Layout.fillWidth: true
     Layout.preferredWidth: Theme.menuWidth / 2
-    implicitHeight: 34
+    Layout.preferredHeight: Theme.rowHeight
     spacing: 8
     HoverHandler { id: hover }
     Label { visible: !stat.full; text: stat.key.toUpperCase(); color: stat.keyColor; font.pixelSize: Theme.labelSize; font.letterSpacing: 1; Layout.leftMargin: 10; Layout.preferredWidth: 48 }

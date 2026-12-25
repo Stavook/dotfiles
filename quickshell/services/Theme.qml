@@ -33,6 +33,7 @@ Singleton {
     readonly property int labelSize: 16
     readonly property int barHeight: 25
     readonly property int menuWidth: 340
+    readonly property int rowHeight: 22
     readonly property int radius: 0
     readonly property int border: 1
     readonly property int shadow: 3
