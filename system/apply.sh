@@ -39,6 +39,7 @@ if [ "${#missing[@]}" -gt 0 ]; then
 else
     echo "  all present: ${PACKAGES[*]}"
 fi
+if [ -n "$NVIDIA_DRIVER" ]; then run mkinitcpio -P; fi
 
 echo "== boot (GRUB) =="
 grub_cfg="# Written by dotfiles/system/apply.sh, edit system/settings.conf instead.
@@ -55,6 +56,10 @@ echo "== OOM killer (earlyoom) =="
 put "EARLYOOM_ARGS=\"$EARLYOOM_ARGS\"" /etc/default/earlyoom && run systemctl restart earlyoom || true
 systemctl is-enabled earlyoom &>/dev/null || run systemctl enable --now earlyoom
 [ "$(systemctl is-enabled systemd-oomd 2>/dev/null)" = "masked" ] || run systemctl mask --now systemd-oomd
+
+echo "== compressed swap (zram) =="
+put "[zram0]
+compression-algorithm = zstd" /etc/systemd/zram-generator.conf || true
 
 echo "== swapfile =="
 if [ -n "$SWAPFILE" ]; then
@@ -74,7 +79,7 @@ fi
 if [ -f /etc/snapper/configs/root ]; then
     want="NUMBER_LIMIT=\"$SNAPPER_LIMIT\" NUMBER_LIMIT_IMPORTANT=\"$SNAPPER_LIMIT\" TIMELINE_CREATE=\"no\""
     ok=true
-    for kv in $want; do grep -qx "$kv" /etc/snapper/configs/root || ok=false; done
+    for kv in $want; do grep -qsx "$kv" /etc/snapper/configs/root || ok=false; done
     if $ok; then
         echo "  up to date: root keeps $SNAPPER_LIMIT, no timeline"
     else
