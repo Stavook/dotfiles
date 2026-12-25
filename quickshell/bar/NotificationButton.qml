@@ -48,30 +48,10 @@ BarButton {
 
             MenuHeader {
                 icon: Notifs.dnd ? "\ue05a" : "\ue059"
-                title: "Notifications"
-                RowLayout {
-                    layoutDirection: Qt.RightToLeft
-                    spacing: 8
-                    Toggle { checked: !Notifs.dnd; onToggled: c => Notifs.dnd = !c }
-                    BarButton {
-                        visible: Notifs.history.length > 0
-                        inMenu: true
-                        implicitHeight: 26
-                        icon: "\ue18e"
-                        onClicked: Notifs.clear()
-                    }
-                }
+                title: Notifs.history.length > 0 ? "Notifications" : "No notifications"
+                Toggle { checked: !Notifs.dnd; onToggled: c => Notifs.dnd = !c }
             }
-            Separator { Layout.topMargin: 10 }
-
-            Label {
-                visible: Notifs.history.length === 0
-                text: "Nothing here"
-                color: Theme.muted
-                font.pixelSize: Theme.textSize
-                Layout.leftMargin: 10
-                Layout.preferredHeight: 34
-            }
+            Separator { visible: view.visible; Layout.topMargin: 10 }
 
             Flickable {
                 id: view
@@ -97,31 +77,25 @@ BarButton {
                         delegate: ColumnLayout {
                             id: group
                             required property var modelData
+                            required property int index
                             Layout.fillWidth: true
                             spacing: 0
-                            Label {
-                                text: group.modelData.app.toUpperCase()
-                                color: Theme.muted
-                                font.pixelSize: Theme.labelSize
-                                font.letterSpacing: 1
-                                Layout.fillWidth: true
-                                Layout.leftMargin: 10
-                                Layout.rightMargin: 10
-                                Layout.preferredHeight: 34
-                            }
+                            Separator { visible: group.index > 0 }
                             Repeater {
                                 model: group.modelData.items
                                 delegate: NotificationCard {
                                     id: card
                                     required property var modelData
+                                    required property int index
                                     entry: modelData
+                                    tag: index === 0 ? group.modelData.app : ""
                                     now: root.now
                                     expanded: root.expandedId === modelData.id
                                     onToggled: root.expandedId = expanded ? -1 : modelData.id
                                     onFocused: view.reveal(card)
                                     onClose: {
-                                        Notifs.remove(modelData.id);
                                         Qt.callLater(center.focusCursor);
+                                        Notifs.remove(modelData.id);
                                     }
                                 }
                             }
@@ -129,6 +103,8 @@ BarButton {
                     }
                 }
             }
+            Separator { visible: view.visible }
+            StatAction { visible: view.visible; text: "Clear all"; onClicked: Notifs.clear() }
         }
     }
 }

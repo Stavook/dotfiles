@@ -5,11 +5,14 @@ import qs.services
 Rectangle {
     id: card
     required property var entry
+    property string tag: ""
     property real now: Date.now()
     property bool expanded: false
     property bool navigable: true
     property bool kbFocus: false
     readonly property bool lit: kbFocus || mouse.containsMouse
+    readonly property color soft: lit ? Theme.background : Theme.muted
+    readonly property string body: (entry.body ?? "").trim()
     signal close()
     signal toggled()
     signal focused()
@@ -26,46 +29,72 @@ Rectangle {
     }
 
     Layout.fillWidth: true
-    implicitHeight: content.implicitHeight + 12
+    implicitHeight: title.height + (more.visible ? more.implicitHeight + 4 : 0)
     color: lit ? Theme.alpha(Theme.foreground, 0.9) : "transparent"
 
-    ColumnLayout {
-        id: content
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        spacing: 2
+    Label {
+        x: 10
+        width: 48
+        height: Theme.rowHeight
+        text: card.ago(card.entry.time).toUpperCase()
+        color: card.soft
+        font.pixelSize: Theme.labelSize
+        font.letterSpacing: 1
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-            Label {
-                text: card.entry.summary || card.entry.app
-                textFormat: Text.PlainText
-                color: card.lit ? Theme.background : card.entry.urgency === 2 ? Theme.red : Theme.foreground
-                font.pixelSize: Theme.textSize
-                wrapMode: card.expanded ? Text.Wrap : Text.NoWrap
-                Layout.fillWidth: true
-            }
-            Label {
-                text: card.ago(card.entry.time)
-                color: card.lit ? Theme.background : Theme.muted
-                font.pixelSize: Theme.textSize
-                Layout.alignment: Qt.AlignTop
-            }
+    Item {
+        id: line
+        x: 66
+        width: card.width - x - (app.visible ? app.width + 20 : 10)
+        height: title.height
+
+        Label {
+            id: title
+            width: card.expanded ? line.width : Math.min(implicitWidth, line.width)
+            height: card.expanded ? Math.max(Theme.rowHeight, implicitHeight) : Theme.rowHeight
+            text: card.entry.summary || card.entry.app
+            textFormat: Text.PlainText
+            color: card.lit ? Theme.background : Theme.foreground
+            font.pixelSize: Theme.textSize
+            wrapMode: card.expanded ? Text.Wrap : Text.NoWrap
         }
         Label {
-            visible: text !== ""
-            text: card.entry.body ?? ""
+            x: title.width + 10
+            width: line.width - x
+            height: Theme.rowHeight
+            visible: !card.expanded && width > 30
+            text: card.body.replace(/<br\s*\/?>|\s+/g, " ")
             textFormat: Text.StyledText
-            color: card.lit ? Theme.background : Theme.muted
+            color: card.soft
             font.pixelSize: Theme.textSize
-            wrapMode: Text.Wrap
-            maximumLineCount: card.expanded ? 20 : 1
-            Layout.fillWidth: true
         }
+    }
+
+    Label {
+        id: app
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        width: Math.min(implicitWidth, 100)
+        height: Theme.rowHeight
+        visible: card.tag !== ""
+        text: card.tag.toUpperCase()
+        color: card.soft
+        font.pixelSize: Theme.labelSize
+        font.letterSpacing: 1
+    }
+
+    Label {
+        id: more
+        x: 66
+        y: title.height
+        width: card.width - x - 10
+        visible: card.expanded && card.body !== ""
+        text: card.body
+        textFormat: Text.StyledText
+        color: card.soft
+        font.pixelSize: Theme.textSize
+        wrapMode: Text.Wrap
+        maximumLineCount: 20
     }
 
     MouseArea {
