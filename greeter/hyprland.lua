@@ -1,23 +1,29 @@
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
 
-local hostnameFile = io.open("/etc/hostname", "r")
-local hostname = hostnameFile:read("*l")
-hostnameFile:close()
-local isDesktop = hostname == "st4v-pc"
-
 local igpuLink = io.open("/dev/dri/amd-igpu")
-if not isDesktop and igpuLink then
+if igpuLink then
     igpuLink:close()
     hl.env("AQ_DRM_DEVICES", "/dev/dri/amd-igpu")
 end
 
 hl.monitor({
     output   = "",
-    mode     = isDesktop and "2560x1080@75" or "preferred",
+    mode     = "preferred",
     position = "auto",
     scale    = "auto",
 })
+
+local monitors = io.open("/var/lib/iris-greeter/monitors")
+if monitors then
+    for line in monitors:lines() do
+        local output, mode, scale = line:match("^(%S+) (%S+) (%S+)$")
+        if output then
+            hl.monitor({ output = output, mode = mode, position = "auto", scale = tonumber(scale) or "auto" })
+        end
+    end
+    monitors:close()
+end
 
 local runtime = os.getenv("XDG_RUNTIME_DIR")
 hl.env("XDG_CACHE_HOME", runtime .. "/cache")
@@ -25,6 +31,7 @@ hl.env("XDG_STATE_HOME", runtime .. "/state")
 hl.env("XDG_DATA_HOME", runtime .. "/data")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("GREETER_DATA", "/var/lib/iris-greeter")
+hl.env("GREETER_STATE", "/var/cache/iris-greeter")
 
 hl.on("hyprland.start", function ()
     hl.exec_cmd("qs -p /etc/greetd/greeter/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")
