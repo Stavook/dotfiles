@@ -18,14 +18,22 @@ online() {
   curl -fsS --max-time 5 -o /dev/null https://archlinux.org 2>/dev/null
 }
 
-connect_wifi() {
+wifi_device() {
   local wireless device=""
   for wireless in /sys/class/net/*/wireless; do
-    [ -e "$wireless" ] && device="$(basename "$(dirname "$wireless")")"
+    [ -e "$wireless" ] || continue
+    device="$(basename "$(dirname "$wireless")")"
+    iwctl station "$device" show &>/dev/null && break
   done
-  [ -n "$device" ] || fail "No internet and no Wi-Fi adapter. Plug in a cable and run this again."
+  echo "$device"
+}
+
+connect_wifi() {
+  local device
+  [ -n "$(wifi_device)" ] || fail "No internet and no Wi-Fi adapter. Plug in a cable and run this again."
   rfkill unblock wifi || true
   until online; do
+    device="$(wifi_device)"
     iwctl station "$device" scan || true
     sleep 4
     iwctl station "$device" get-networks || true
