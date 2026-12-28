@@ -72,6 +72,7 @@ APPS=(
   "kadro-0.1.0-a958ed0-x86_64.tar.zst 6110568619e068fe87d905ab7523dda4a93b977e68e54782b2812590fbfbc2f0"
   "tefteri-0.1.0-763b34a-x86_64.tar.zst 93930e0706bf6ed80f7da5bd674d467ba0792dd12ff1c77d64ce92330372ca4f"
 )
+WALLPAPER=https://w.wallhaven.cc/full/zy/wallhaven-zywe9w.jpg
 
 echo "Bootstrapping dotfiles from $DOTFILES_DIR"
 
@@ -207,8 +208,6 @@ fi
 
 if ! command -v iris &>/dev/null; then
   echo "  iris not installed -- colors won't be generated until it is"
-elif [ ! -f "$HOME/.config/iris/theme/colors.toml" ]; then
-  echo "  no theme applied yet -- open Iris and apply a wallpaper"
 fi
 
 echo "== keepassxc =="
@@ -279,6 +278,11 @@ if [ -x "$iris_bin" ] && [ ! -f "$HOME/.config/iris/apps.json" ]; then
   done
 fi
 
+if ! $LINKS_ONLY && [ -x "$iris_bin" ] && [ ! -f "$HOME/.config/iris/theme/colors.toml" ]; then
+  echo "== default wallpaper =="
+  "$iris_bin" apply --save --no-wallpaper "$WALLPAPER" || echo "  no theme applied, open Iris and pick a wallpaper"
+fi
+
 if ! $LINKS_ONLY; then
   echo "== system settings =="
   "$DOTFILES_DIR/system/apply.sh"
@@ -296,4 +300,4 @@ if [ "${#BACKUPS[@]}" -gt 0 ]; then
 else
   echo "No backups were needed."
 fi
-echo "Done. Next: open Iris and apply a wallpaper, enable iris.theme.css in Vesktop, then log out and back in."
+echo "Done. Next: enable iris.theme.css in Vesktop, then log out and back in."
