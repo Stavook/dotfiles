@@ -303,5 +303,5 @@ hl.window_rule({
     float = true,
 })
 -- iris start
-dofile("/home/st4v/.config/iris/theme/hyprland-lua-iris.lua")
+dofile(os.getenv("HOME") .. "/.config/iris/theme/hyprland-lua-iris.lua")
 -- iris end

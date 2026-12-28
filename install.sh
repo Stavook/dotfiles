@@ -151,7 +151,7 @@ if [ -e "$HOME/.config/qt6ct/qt6ct.conf" ]; then
   echo "  already exists: $HOME/.config/qt6ct/qt6ct.conf"
 else
   mkdir -p "$HOME/.config/qt6ct"
-  sed "s/@ICON@/Papirus-Dark/" "$DOTFILES_DIR/qt6ct/qt6ct.conf" > "$HOME/.config/qt6ct/qt6ct.conf"
+  sed "s/@ICON@/Papirus-Dark/; s|@HOME@|$HOME|" "$DOTFILES_DIR/qt6ct/qt6ct.conf" > "$HOME/.config/qt6ct/qt6ct.conf"
   echo "  created: $HOME/.config/qt6ct/qt6ct.conf"
 fi
 
