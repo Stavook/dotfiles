@@ -46,6 +46,11 @@ link() {
   echo "  linked: $target -> $src"
 }
 
+prebuilt() {
+  local file="$1" sum="$2" dir="$3"
+  curl -fsSL "$PREBUILT_URL/$file" -o "$dir/$file" && sha256sum -c --quiet <<< "$sum  $dir/$file"
+}
+
 LINKS_ONLY=false
 [ "${1:-}" = "--links-only" ] && LINKS_ONLY=true
 
@@ -58,8 +63,15 @@ PACMAN_PACKAGES=(
   ttf-jetbrains-mono-nerd papirus-icon-theme libnotify networkmanager dbus
   upower git base-devel
   syncthing keepassxc spotify-launcher
+  dav1d libjpeg-turbo libxkbcommon
 )
-AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git yaru-icon-theme)
+AUR_PACKAGES=(localsend zen-browser-bin zsh-theme-powerlevel10k-git)
+PREBUILT_URL=https://github.com/Stavook/dotfiles/releases/download/packages
+YARU="yaru-icon-theme-26.04.5.1ubuntu-1-any.pkg.tar.zst 6e3388dd9018be2b6d1556d773bdd4c3162644dad2e8e0011b6692364a589656"
+APPS=(
+  "kadro-0.1.0-a958ed0-x86_64.tar.zst 6110568619e068fe87d905ab7523dda4a93b977e68e54782b2812590fbfbc2f0"
+  "tefteri-0.1.0-763b34a-x86_64.tar.zst 93930e0706bf6ed80f7da5bd674d467ba0792dd12ff1c77d64ce92330372ca4f"
+)
 
 echo "Bootstrapping dotfiles from $DOTFILES_DIR"
 
@@ -85,6 +97,30 @@ if ! $LINKS_ONLY; then
     aur="yay"
   fi
   "$aur" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+
+  echo "== prebuilt packages =="
+  build="$(mktemp -d)"
+  if pacman -Q yaru-icon-theme &>/dev/null; then
+    echo "  already installed: yaru-icon-theme"
+  elif prebuilt $YARU "$build"; then
+    sudo pacman -U --noconfirm "$build/${YARU% *}"
+  else
+    echo "  could not download the yaru icons, building them from the AUR"
+    "$aur" -S --needed --noconfirm yaru-icon-theme
+  fi
+  for entry in "${APPS[@]}"; do
+    app="${entry%%-*}"
+    if [ -x "$HOME/.local/bin/$app" ]; then
+      echo "  already installed: $app"
+    elif prebuilt $entry "$build"; then
+      tar -xf "$build/${entry% *}" -C "$HOME"
+      sed -i "s|@HOME@|$HOME|g" "$HOME/.local/share/applications/$app.desktop"
+      echo "  installed: $app"
+    else
+      echo "  could not download $app, re-run to try again"
+    fi
+  done
+  rm -rf "$build"
 
   echo "== iris =="
   curl -fsSL https://raw.githubusercontent.com/Stavook/iris/main/install.sh | bash ||
@@ -128,6 +164,11 @@ fi
 if command -v xdg-mime &>/dev/null && [ -f /usr/share/applications/org.gnome.Nautilus.desktop ]; then
   xdg-mime default org.gnome.Nautilus.desktop inode/directory
   echo "  set nautilus as the default for folders"
+fi
+
+if command -v xdg-mime &>/dev/null && [ -f "$HOME/.local/share/applications/kadro.desktop" ]; then
+  xdg-mime default kadro.desktop image/jpeg image/png image/webp image/gif image/bmp image/tiff image/avif
+  echo "  set kadro as the default for pictures"
 fi
 
 if command -v gsettings &>/dev/null && gsettings list-schemas | grep -x org.gnome.nautilus.preferences >/dev/null; then
