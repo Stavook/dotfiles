@@ -182,15 +182,7 @@ if $HYBRID_GPU; then
         run udevadm trigger --subsystem-match=drm
         run udevadm trigger --action=add --subsystem-match=pci --attr-match=vendor=0x10de
     fi
-    put "Section \"ServerFlags\"
-    Option \"AutoAddGPU\" \"off\"
-EndSection
-
-Section \"Device\"
-    Identifier \"iGPU\"
-    Driver \"amdgpu\"
-    BusID \"$IGPU_BUSID\"
-EndSection" /etc/X11/xorg.conf.d/10-igpu-only.conf || true
+    if [ -f /etc/X11/xorg.conf.d/10-igpu-only.conf ]; then run rm /etc/X11/xorg.conf.d/10-igpu-only.conf; fi
 else
     echo "  no AMD + NVIDIA laptop graphics, skipped"
 fi

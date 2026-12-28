@@ -52,10 +52,10 @@ LINKS_ONLY=false
 PACMAN_PACKAGES=(
   hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk quickshell
   hypridle hyprpaper grim slurp wl-clipboard brightnessctl
-  kitty zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch nautilus nautilus-python sddm
+  kitty zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch nautilus nautilus-python greetd
   playerctl wireplumber pipewire pipewire-pulse pipewire-alsa pipewire-jack pipewire-audio rtkit cava
   qt6ct qt5-wayland qt6-wayland
-  ttf-jetbrains-mono-nerd papirus-icon-theme python-pillow libnotify networkmanager dbus
+  ttf-jetbrains-mono-nerd papirus-icon-theme libnotify networkmanager dbus
   upower git base-devel
   syncthing keepassxc spotify-launcher
 )
@@ -242,15 +242,8 @@ if ! $LINKS_ONLY; then
   echo "== system settings =="
   "$DOTFILES_DIR/system/apply.sh"
 
-  if [ "$(stat -c %U /usr/share/sddm/themes/iris 2>/dev/null)" != "$USER" ]; then
-    echo "== login screen =="
-    "$DOTFILES_DIR/sddm/setup.sh"
-  fi
-
-  if systemctl is-enabled greetd &>/dev/null; then
-    echo "== login screen (greetd) =="
-    "$DOTFILES_DIR/greeter/setup.sh"
-  fi
+  echo "== login screen =="
+  "$DOTFILES_DIR/greeter/setup.sh"
 fi
 
 echo ""

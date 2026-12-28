@@ -4,11 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data=/var/lib/iris-greeter
 
-if [ "${1:-}" = "--disable" ]; then
-    sudo systemctl disable greetd
-    sudo systemctl enable sddm
-    echo "SDDM is the login screen again from the next boot."
-    exit 0
+if ! Hyprland --verify-config --config "$ROOT/greeter/hyprland.lua" | grep -x "config ok" >/dev/null; then
+    echo "Hyprland rejects greeter/hyprland.lua, login screen left as it was." >&2
+    exit 1
 fi
 
 put() {
@@ -19,8 +17,6 @@ put() {
         echo "  installed: $2"
     fi
 }
-
-pacman -Q greetd &>/dev/null || sudo pacman -S --needed --noconfirm greetd
 
 put "$ROOT/greeter/config.toml" /etc/greetd/config.toml
 put "$ROOT/greeter/hyprland.lua" /etc/greetd/hyprland.lua
@@ -33,14 +29,9 @@ done
 [ -d /var/cache/iris-greeter ] || sudo install -d -m755 -o greeter -g greeter /var/cache/iris-greeter
 "$ROOT/iris/greeter/post-apply.sh"
 
-if [ "${1:-}" = "--enable" ]; then
-    if ! Hyprland --verify-config --config /etc/greetd/hyprland.lua | grep -x "config ok" >/dev/null; then
-        echo "Hyprland rejects /etc/greetd/hyprland.lua, not switching." >&2
-        exit 1
-    fi
-    sudo systemctl disable sddm
+if ! systemctl is-enabled greetd &>/dev/null; then
+    old="$(readlink /etc/systemd/system/display-manager.service || true)"
+    [ -z "$old" ] || sudo systemctl disable "$(basename "$old")"
     sudo systemctl enable greetd
-    echo "greetd is the login screen from the next boot. Undo with: $ROOT/greeter/setup.sh --disable"
-elif ! systemctl is-enabled greetd &>/dev/null; then
-    echo "Installed but not in use. Switch to it with: $ROOT/greeter/setup.sh --enable"
+    echo "greetd is the login screen from the next boot."
 fi

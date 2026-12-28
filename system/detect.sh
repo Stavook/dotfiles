@@ -5,7 +5,6 @@ NVIDIA_DRIVER=""
 AMD_GPU=""
 INTEL_GPU=false
 HYBRID_GPU=false
-IGPU_BUSID=""
 TLP_PM_DISABLE=""
 GRUB_TOP_LEVEL=""
 SWAPFILE=""
@@ -31,8 +30,6 @@ fi
 
 if $LAPTOP && $NVIDIA && [ -n "$AMD_GPU" ]; then
     HYBRID_GPU=true
-    IFS=:. read -r _ bus dev func <<< "$AMD_GPU"
-    IGPU_BUSID="PCI:$((16#$bus)):$((16#$dev)):$((16#$func))"
 fi
 
 if $BLUETOOTH; then
@@ -60,8 +57,6 @@ if ! $LAPTOP && [ -n "$AMD_GPU" ] && pacman -Q corectrl &>/dev/null; then
 fi
 
 if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then ENABLE_UNITS+=(snapper-cleanup.timer); fi
-
-if [ ! -L /etc/systemd/system/display-manager.service ]; then BOOT_UNITS+=(sddm.service); fi
 
 for file in /mnt/*/swapfile; do
     if [ -f "$file" ]; then SWAPFILE="$file"; break; fi
