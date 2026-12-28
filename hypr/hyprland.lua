@@ -247,7 +247,7 @@ end
 hl.bind(mainMod .. " + PAGE_DOWN", hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: Scratchpad" })
 hl.bind(mainMod .. " + PAGE_UP",   hl.dsp.exec_cmd("~/.config/hypr/toggle-hide.sh"), { description = "Windows: Hide / show window" })
 
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("f=~/Pictures/screenshot-$(date +%s).png; grim -g \"$(slurp)\" \"$f\" && wl-copy < \"$f\""), { description = "Apps: Screenshot region (copied)" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("d=~/Pictures/Screenshots; mkdir -p $d; f=$d/screenshot-$(date +%s).png; grim -g \"$(slurp)\" \"$f\" && wl-copy < \"$f\""), { description = "Apps: Screenshot region (copied)" })
 
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Next (scroll)" })
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous (scroll)" })
