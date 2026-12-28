@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-USERNAME=st4v
 REPO="${DOTFILES_REPO:-https://github.com/Stavook/dotfiles.git}"
 LOCALES=(en_US.UTF-8 el_GR.UTF-8)
 KEYMAP=us
 CACHYOS_KEY=882DCFE48E2051D48E2562ABF3B607488DB35A47
 BTRFS_OPTIONS=compress=zstd:3
 SUBVOLUMES=(@:/ @home:/home @log:/var/log @pkg:/var/cache/pacman/pkg)
+LOG=/tmp/base-install.log
 
 fail() {
   echo "$*" >&2
@@ -61,8 +61,21 @@ ask_disk() {
   done
   DISK="${line%% *}"
   lsblk -o NAME,SIZE,FSTYPE,LABEL "$DISK"
-  read -rp "Everything on $DISK will be erased. Type $DISK to go on: " line
+  read -rp "Everything on $DISK will be erased right away. Type $DISK to go on: " line
   [ "$line" = "$DISK" ] || fail "Nothing was changed."
+}
+
+ask_username() {
+  while true; do
+    read -rp "Username: " USERNAME
+    if [[ ! "$USERNAME" =~ ^[a-z_][a-z0-9_-]{0,30}$ ]]; then
+      echo "Lowercase letters, digits, - and _ only, starting with a letter."
+    elif getent passwd "$USERNAME" >/dev/null || getent group "$USERNAME" >/dev/null; then
+      echo "The system already uses that name."
+    else
+      break
+    fi
+  done
 }
 
 ask_hostname() {
@@ -110,7 +123,7 @@ pacman_conf() {
   [[ "$level" = v[34] ]] && architecture+=" x86_64_v3"
   [ "$level" = v4 ] && architecture+=" x86_64_v4"
   printf '%s\n' "[options]" "HoldPkg = pacman glibc" "Architecture = $architecture" Color CheckSpace \
-    "ParallelDownloads = 5" "DownloadUser = alpm" "SigLevel = Required DatabaseOptional" "LocalFileSigLevel = Optional"
+    "ParallelDownloads = 10" "DownloadUser = alpm" "SigLevel = Required DatabaseOptional" "LocalFileSigLevel = Optional"
   if [ -n "$level" ]; then
     for repo in cachyos cachyos-core cachyos-extra; do
       printf '\n%s\n' "[$repo-$level]" "Include = /etc/pacman.d/cachyos-$level-mirrorlist"
@@ -133,7 +146,8 @@ add_cachyos() {
   pacman-key --lsign-key "$CACHYOS_KEY"
   MIRRORLISTS=(cachyos-keyring cachyos-mirrorlist)
   [ -z "$LEVEL" ] || MIRRORLISTS+=("cachyos-$LEVEL-mirrorlist")
-  printf '\n%s\n' "[cachyos]" "Server = https://cdn77.cachyos.org/repo/x86_64/cachyos" >> /etc/pacman.conf
+  grep -q '^\[cachyos\]' /etc/pacman.conf ||
+    printf '\n%s\n' "[cachyos]" "Server = https://cdn77.cachyos.org/repo/x86_64/cachyos" >> /etc/pacman.conf
   pacman -Sy --noconfirm --needed archlinux-keyring "${MIRRORLISTS[@]}"
   pacman_conf "$LEVEL" > /etc/pacman.conf
 }
@@ -170,8 +184,35 @@ install_base() {
   genfstab -U /mnt >> /mnt/etc/fstab
 }
 
+start_base() {
+  set -m
+  { add_cachyos; prepare_disk; install_base; } &> "$LOG" </dev/null &
+  BASE=$!
+  set +m
+  trap stop_base EXIT
+}
+
+stop_base() {
+  local signal
+  for signal in TERM KILL; do
+    kill -s "$signal" -- "-$BASE" 2>/dev/null || break
+    timeout 3 bash -c 'while kill -0 -- "-$1" 2>/dev/null; do sleep 0.2; done' - "$BASE" || true
+  done
+  mountpoint -q /mnt || return 0
+  fuser -skm -KILL /mnt || true
+  sleep 1
+  umount -R /mnt || true
+}
+
+finish_base() {
+  echo "Installing the base system, which started after you picked the disk."
+  tail -n 15 -f --pid="$BASE" "$LOG"
+  wait "$BASE" || fail "The base install stopped on an error. All of its output is in $LOG."
+  trap - EXIT
+}
+
 configure() {
-  local locale home="/home/$USERNAME" wifi=/mnt/etc/NetworkManager/system-connections/wifi.nmconnection
+  local locale home wifi=/mnt/etc/NetworkManager/system-connections/wifi.nmconnection
   ln -sf "/usr/share/zoneinfo/$TIMEZONE" /mnt/etc/localtime
   arch-chroot /mnt hwclock --systohc || true
   for locale in "${LOCALES[@]}"; do
@@ -181,7 +222,8 @@ configure() {
   echo "LANG=${LOCALES[0]}" > /mnt/etc/locale.conf
   echo "$NEW_HOSTNAME" > /mnt/etc/hostname
 
-  arch-chroot /mnt useradd -m -G wheel -s /bin/bash "$USERNAME"
+  until arch-chroot /mnt useradd -m -G wheel -s /bin/bash "$USERNAME"; do ask_username; done
+  home="/home/$USERNAME"
   printf '%s:%s\n' "$USERNAME" "$PASSWORD" | arch-chroot /mnt chpasswd
   arch-chroot /mnt passwd -l root
   install -m440 /dev/stdin /mnt/etc/sudoers.d/wheel <<< '%wheel ALL=(ALL:ALL) ALL'
@@ -208,14 +250,14 @@ main() {
   WIFI_PASSWORD=""
   online || connect_wifi
   LEVEL="$(cpu_level)"
-  ask_hostname
-  ask_password
-  ask_timezone
   ask_disk
+  start_base
+  ask_username
+  ask_password
+  ask_hostname
+  ask_timezone
 
-  add_cachyos
-  prepare_disk
-  install_base
+  finish_base
   configure
   umount -R /mnt
 
