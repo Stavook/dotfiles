@@ -31,10 +31,14 @@ BarButton {
         anchorItem: root
         onOpenChanged: if (open) uptime.reload()
         keyHandler: e => {
-            const keys = { [Qt.Key_L]: lock, [Qt.Key_O]: logout, [Qt.Key_S]: suspend,
-                           [Qt.Key_R]: reboot, [Qt.Key_P]: shutdown, [Qt.Key_A]: awake, [Qt.Key_Z]: saver };
+            const keys = { [Qt.Key_L]: lock, [Qt.Key_S]: suspend, [Qt.Key_O]: logout,
+                           [Qt.Key_R]: reboot, [Qt.Key_P]: shutdown, [Qt.Key_A]: awake };
             const row = keys[e.key];
+            if (e.isAutoRepeat && (row || [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(e.key))) return true;
             if (!row) return false;
+            menu.cursor = menu.rows().indexOf(row);
+            menu.showCursor = true;
+            menu.focusCursor();
             row.activate();
             return true;
         }
@@ -46,28 +50,22 @@ BarButton {
             MenuHeader {
                 icon: "\ue140"
                 title: host.text().trim() || "Power"
+                Label { text: root.up; font.pixelSize: Theme.titleSize; font.bold: true }
             }
             Separator { Layout.topMargin: 10 }
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: 0
-                rowSpacing: 0
-                StatAction { id: lock; text: "Lock"; onClicked: root.run(["loginctl", "lock-session"]) }
-                StatAction { id: suspend; text: "Suspend"; onClicked: root.run(["systemctl", "suspend"]) }
-                StatAction { id: logout; text: "Log out"; onClicked: root.run(["hyprctl", "dispatch", "hl.dsp.exit()"]) }
-                StatAction { id: reboot; text: "Reboot"; onClicked: root.run(["systemctl", "reboot"]) }
-                StatAction { id: saver; text: "Screensaver"; onClicked: root.run(["qs", "ipc", "call", "screensaver", "start"]) }
-                StatAction { id: shutdown; text: "Shut down"; onClicked: root.run(["systemctl", "poweroff"]) }
-                Stat { key: "up"; value: root.up }
-                StatStep {
-                    id: awake
-                    key: "wake"
-                    value: Awake.on ? "on" : "off"
-                    options: ["off", "on"]
-                    current: Awake.on ? 1 : 0
-                    onPicked: Awake.toggle()
-                }
+            StatAction { id: lock; text: "Lock"; onClicked: root.run(["loginctl", "lock-session"]) }
+            StatAction { id: suspend; text: "Suspend"; onClicked: root.run(["systemctl", "suspend"]) }
+            ConfirmAction { id: logout; label: "Log out"; onConfirmed: root.run(["hyprctl", "dispatch", "hl.dsp.exit()"]) }
+            ConfirmAction { id: reboot; label: "Reboot"; onConfirmed: root.run(["systemctl", "reboot"]) }
+            ConfirmAction { id: shutdown; label: "Shut down"; onConfirmed: root.run(["systemctl", "poweroff"]) }
+            Separator { Layout.topMargin: 6 }
+            StatStep {
+                id: awake
+                key: "wake"
+                value: Awake.on ? "on" : "off"
+                options: ["off", "on"]
+                current: Awake.on ? 1 : 0
+                onPicked: Awake.toggle()
             }
         }
     }
